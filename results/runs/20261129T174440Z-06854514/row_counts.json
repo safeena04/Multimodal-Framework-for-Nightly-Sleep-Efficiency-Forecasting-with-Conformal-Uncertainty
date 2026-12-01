@@ -1,0 +1,34 @@
+{
+  "pmdata": {
+    "daily_calendar_rows": 2293,
+    "feature_rows": 2072,
+    "labelled_rows": 1406,
+    "participants": 16,
+    "sleep_history_rows": 1762,
+    "effect_eligible_rows": 1394,
+    "rows_per_participant": {
+      "p01": 137,
+      "p02": 94,
+      "p03": 40,
+      "p04": 126,
+      "p05": 107,
+      "p06": 143,
+      "p07": 127,
+      "p08": 95,
+      "p09": 91,
+      "p10": 82,
+      "p11": 106,
+      "p12": 1,
+      "p13": 34,
+      "p14": 102,
+      "p15": 92,
+      "p16": 29
+    }
+  },
+  "lifesnaps": {
+    "raw_daily_rows": 7410,
+    "raw_hourly_rows": 159508,
+    "participants": 31,
+    "labelled_rows": 1447
+  }
+}

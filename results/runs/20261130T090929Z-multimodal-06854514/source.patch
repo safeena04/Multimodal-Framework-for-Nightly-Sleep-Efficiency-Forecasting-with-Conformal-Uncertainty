@@ -1,0 +1,2327 @@
+diff --git a/stress2sleep/README.md b/stress2sleep/README.md
+index f82cbdd..0c0ea5d 100644
+--- a/stress2sleep/README.md
++++ b/stress2sleep/README.md
+@@ -109,3 +109,132 @@ app/
+ scripts/download_pmdata.py, scripts/run_experiments.py
+ tests/                 features/leakage, models/SCM, PMData loader (mock files), API
+ ```
++
++
++## Reproducible versioned runs (post-audit protocol)
++
++Validated environment: **Python 3.11.9 on Windows**. `requirements.txt` pins the
++exact tested runtime and transitive dependency versions. Install into a clean
++virtual environment with `python -m pip install -r requirements.txt`.
++
++```powershell
++# Full pipeline for every requested available dataset, in dependency order:
++.\venv\Scripts\python.exe -B scripts/run_all.py
++# Regenerate the affected real-data analyses only:
++.\venv\Scripts\python.exe -B scripts/run_all.py --sources pmdata lifesnaps
++# Inspect the plan without running it:
++.\venv\Scripts\python.exe -B scripts/run_all.py --dry-run --sources pmdata lifesnaps
++# Resume an interrupted run, using its original source snapshot and settings:
++.\venv\Scripts\python.exe -B scripts/run_all.py --resume results/runs/<run-id>
++```
++
++Each run writes under `results/runs/<UTC timestamp>-<commit>/`. Its manifest records
++the commit **and dirty working-tree source hashes**, an executable source snapshot,
++Python/package versions, seed rules, dataset SHA-256 hashes, row counts, commands,
++settings, stage status, logs, and output hashes. Workers execute the snapshot,
++not changing workspace files. Completed-stage outputs are verified before resume;
++changed data, packages, or snapshot files require a new run. Only the requested
++sources are used; missing MMASH data is explicitly recorded as an omission.
++PMData and LifeSnaps inputs are required when requested. Set `S2S_PMDATA_DIR`,
++`S2S_LIFESNAPS_DIR`, or `S2S_MMASH_DIR` to explicit raw-data locations.
++
++Defaults: 199 circular shifts, 2,000 refit-bootstrap draws, 20 PMData power studies
++per effect, 40 LifeSnaps power studies per effect, 6 compute workers and at most 2
++independent stages at once. Full power simulations and nested ensemble calibration
++are computationally expensive. `--n-perm`, `--n-boot`, `--pm-sims`, `--life-sims`,
++`--jobs`, and `--stage-workers` make these choices explicit and recorded.
++`--profile smoke` uses reduced counts and labels outputs **not publication results**.
++`--stages inventory` runs only input verification and row counts, marking the run
++partial. Full defaults include fresh synthetic E1-E7 controls; selecting only real
++data never substitutes historical synthetic or MMASH results into the summary.
++
++LifeSnaps no longer reads `NEXT_STEPS.md` as configuration. The documented default
++for `scripts/run_lifesnaps.py --stage models` is the simulation-derived `bound` in
++`E14_power_bound.json` from the same output directory. `--bound FLOAT` (or the
++runner's `--life-bound FLOAT`) explicitly overrides that value. E12 uses the current
++E10 power grid. Both are **simulation-derived detectability bounds**, not smallest
++scientifically or clinically meaningful effects. Current summaries are generated
++only from the chosen run's artifacts; historical numbers belong in
++`results/ARCHIVE_HISTORICAL.md` and archived result folders.
++
++Add `--publish-current` to a complete full run (or its resume command) to publish
++`results/FINAL_SUMMARY.md`, dataset aliases, and a matching API model/report.
++Publication moves previous artifacts into `results/archive/<run-id>/` and preserves
++the previous summary in `results/ARCHIVE_HISTORICAL.md`. Partial and smoke runs
++cannot be published as current results.
++
++Smoke runs also use deterministic six-person cohorts and placeholder bounds of
++1.0 SE points when low permutation counts cannot identify a power bound. These
++placeholders test orchestration only and cannot be published as evidence. The
++ridge contrast engine uses array-based preprocessing validated numerically against
++the original sklearn/DataFrame estimator; seeds, folds, ridge penalty, clipping,
++and permutation transformations are unchanged.
++
++Power stages checkpoint each completed simulation atomically. Resume reuses only
++identical function inputs and source hashes, preserving original task order.
++Non-ridge permutation fits run in parallel (`S2S_PERM_N_JOBS`, set by the runner's
++`--jobs`); shifts are drawn serially in the original seed order. Effect-only CV
++omits unused predictions and metrics, with numerical regression tests against the
++full evaluator. Ridge power studies parallelize across studies, avoiding nested
++permutation worker pools.
++Independent outer CV folds also use the recorded worker count
++(`S2S_CV_N_JOBS`), with results assembled in the original fold order; inner
++calibration and augmentation remain inside their respective training folds.
++
++## LifeSnaps three-modality forecasting benchmark
++
++```powershell
++.\venv\Scripts\python.exe -B scripts/run_multimodal_ablation.py --jobs 8
++.\venv\Scripts\python.exe -B scripts/run_multimodal_ablation.py --profile smoke --jobs 2
++.\venv\Scripts\python.exe -B scripts/run_multimodal_ablation.py --resume results/runs/<multimodal-run-id>
++```
++
++The full benchmark uses 2,000 paired participant-cluster refit draws and 199
++calendar circular shifts per comparison. Each run has an immutable executed
++source snapshot, dataset/package hashes, explicit settings/seeds, frozen LOPO
++folds, quality counts, task checkpoints, and output hashes. It writes a new
++versioned directory and does not replace the preceding paper summary or model.
++Smoke runs use four participants and reduced counts and are labelled accordingly.
++
++LifeSnaps feature sets are registered separately in
++`app.features.MULTIMODAL_FEATURE_SETS`: `baseline_only`, `subjective`,
++`behavioral`, `physiological`, and `all_3_modalities`. The frozen cohort requires
++an eligible sleep outcome, at least one past eligible night, and at least 20
++eligible prediction nights per participant; missing modality values never
++change the cohort or outer folds. Complete calendars are constructed first.
++For target night ending D, intraday inputs come from D-1 (activity hours 0–19;
++HR and tension hours 9–19), and daily summaries from D-2. No minimum hourly
++coverage filter is applied: partial observed sums retain their coverage features.
++Hour-0 activity is valid; hour-0 daily HR-zone totals are excluded. Temperature,
++SCL and Fitbit composite scores are excluded from primary inputs. Locked zero
++physiology and non-wear sedentary rules are applied before lagging.
++
++Point learners are Ridge (alpha=1), RF (64 trees, depth 6, minimum leaf 20,
++max_features=sqrt, max_samples=min(1024, n_train)), and their **fixed 50/50 ensemble**, which differs from the
++legacy five-member stress ensemble. All imputers/scalers are training-fold
++local; no weights or hyperparameters are selected on held-out participants.
++Forecasts are unbounded regressions anchored on personal sleep history.
++The benchmark's tree factory bypasses generic estimator cloning overhead while
++retaining stock sklearn tree construction, bootstrap indices and random seeds;
++exact tree-array and prediction equivalence is checked against pinned sklearn.
++Refit draws train both comparator and modality pipelines on participant
++trajectory copies, holding all copies of a person out together; member and
++baseline fits are reused exactly across related contrasts. Negative MAE delta
++favours the modality. Both pooled and equal-participant deltas have 90% refit
++intervals. Equal-participant improvement is the primary permutation statistic;
++Holm adjustment covers nine primary single-modality tests; the three secondary
++all-three omnibus tests form a separate family. At 199 permutations, pooling
++all 12 would make Holm rejection impossible (minimum adjusted p=0.06).
++Null blocks move
++jointly on complete calendars; targets/history/folds stay fixed. The unchanged
++baseline training data permit exact reuse of its original fits in null tests.
++
++OOF SHAP explains every held-out row of the all-three model for all three
++learners, with training-only backgrounds and an explicit history-offset
++contribution. Signed feature SHAP is grouped before absolute aggregation;
++ensemble signed contributions are averaged before taking magnitudes.
++Attributions describe models, not causal effects. LifeSnaps' lack of actual
++sleep-start timestamps limits timing claims to the operational forecast cutoff.
++PMData retains its existing loading/downloads and contributes fresh
++history/subjective point forecasts as a separate reference; the multimodal
++2,000-draw/199-shift inference is LifeSnaps only.
+diff --git a/stress2sleep/app/comparison.py b/stress2sleep/app/comparison.py
+index 96a1415..e5271f1 100644
+--- a/stress2sleep/app/comparison.py
++++ b/stress2sleep/app/comparison.py
+@@ -9,12 +9,14 @@ import numpy as np
+ import pandas as pd
+ from scipy import stats
+ 
++from app import config
++
+ # Simple -> complex. Used only to break ties: when no model is significantly better than the rest,
+ # the simplest of the tied models is preferred (CLAUDE.md rule 5).
+ COMPLEXITY_ORDER = ["population_mean", "personal_baseline", "personal_baseline_ewm", "personal_baseline_shrunk",
+                     "last_night", "ridge", "mixed_effects", "mixed_effects_anchored", "hgb_monotone", "hgb", "random_forest", "mlp",
+                     "ensemble"]
+-ALPHA = 0.05
++ALPHA = config.SIGNIFICANCE_ALPHA
+ 
+ 
+ def per_participant_mae(data: pd.DataFrame, pred) -> pd.Series:
+@@ -87,10 +89,10 @@ def simplest(models: list[str]) -> str:
+ def verdict(best: str, vs_best: pd.DataFrame, alpha: float = ALPHA) -> dict:
+     """``best`` = lowest-MAE model; ``vs_best`` = pairwise_vs(mae, best).
+ 
+-    "Best model = X" only if X beats every other model (lower mean MAE and Holm-adjusted p < alpha).
++    "Best model = X" only if X beats every other model (lower mean MAE and Holm-adjusted p <= alpha).
+     Otherwise it is a tie: the tied set is X plus every model not significantly worse than X, and the
+     simplest of them is preferred."""
+-    worse = vs_best[(vs_best["p_holm"] < alpha) & (vs_best["mean_mae_diff"] > 0)]
++    worse = vs_best[(vs_best["p_holm"] <= alpha) & (vs_best["mean_mae_diff"] > 0)]
+     if len(worse) == len(vs_best):
+         return {"best_is_clear": True, "best": best, "tied": [best], "simplest": best,
+                 "sentence": f"Best model = {best}."}
+diff --git a/stress2sleep/app/config.py b/stress2sleep/app/config.py
+index 3d76a5e..a136904 100644
+--- a/stress2sleep/app/config.py
++++ b/stress2sleep/app/config.py
+@@ -21,9 +21,9 @@ def _env(name: str, default):
+ ROOT = Path(__file__).resolve().parents[1]
+ DATA_DIR = ROOT / "data"
+ RAW_PMDATA_DIR = Path(_env("PMDATA_DIR", str(DATA_DIR / "raw" / "pmdata")))
+-PROCESSED_DIR = DATA_DIR / "processed"
+-MODELS_DIR = ROOT / "models"
+-RESULTS_DIR = ROOT / "results"
++PROCESSED_DIR = Path(_env("PROCESSED_DIR", str(DATA_DIR / "processed")))
++MODELS_DIR = Path(_env("MODELS_DIR", str(ROOT / "models")))
++RESULTS_DIR = Path(_env("RESULTS_DIR", str(ROOT / "results")))
+ LIFESNAPS_DIR = Path(_env("LIFESNAPS_DIR", str(DATA_DIR / "raw" / "lifesnaps")))  # daily/hourly LifeSnaps CSVs (E14)
+ MMASH_DIR = Path(_env("MMASH_DIR", str(DATA_DIR / "raw" / "mmash")))  # folder with user_1 ... user_22 (E13)
+ 
+@@ -59,6 +59,13 @@ SHRINK_K: float = _env("SHRINK_K", 7.0)  # pseudo-nights of population mean in t
+ 
+ RANDOM_STATE: int = _env("RANDOM_STATE", 42)
+ CONFORMAL_ALPHA: float = _env("CONFORMAL_ALPHA", 0.10)  # 90% intervals
++N_PERM: int = _env("N_PERM", 199)  # Monte Carlo p-value resolution: 1 / (N_PERM + 1)
++SIGNIFICANCE_ALPHA: float = _env("SIGNIFICANCE_ALPHA", 0.05)  # reject when p <= alpha
++REFIT_N_JOBS: int = _env("REFIT_N_JOBS", 1)
++PERM_N_JOBS: int = _env("PERM_N_JOBS", 1)
++CV_N_JOBS: int = _env("CV_N_JOBS", 1)
++MULTIMODAL_RF_TREES: int = _env("MULTIMODAL_RF_TREES", 64)
++MULTIMODAL_RF_DEPTH: int = _env("MULTIMODAL_RF_DEPTH", 6)
+ 
+ for _d in (PROCESSED_DIR, MODELS_DIR, RESULTS_DIR):
+     _d.mkdir(parents=True, exist_ok=True)
+diff --git a/stress2sleep/app/data/pmdata_loader.py b/stress2sleep/app/data/pmdata_loader.py
+index c822520..cd7c7eb 100644
+--- a/stress2sleep/app/data/pmdata_loader.py
++++ b/stress2sleep/app/data/pmdata_loader.py
+@@ -22,6 +22,7 @@ from __future__ import annotations
+ import json
+ import logging
+ from pathlib import Path
++from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+ 
+ import numpy as np
+ import pandas as pd
+@@ -43,7 +44,23 @@ def _participant_dirs(root: Path) -> list[Path]:
+     return dirs
+ 
+ 
+-def read_wellness(path: Path, tz: str = config.PMDATA_TIMEZONE) -> pd.DataFrame:
++def _timezone(tz: str) -> ZoneInfo:
++    try:
++        return ZoneInfo(tz)
++    except (ZoneInfoNotFoundError, ValueError, TypeError) as exc:
++        raise ValueError(f"Invalid PMData timezone: {tz!r}") from exc
++
++
++def read_wellness(path: Path, tz: str = config.PMDATA_TIMEZONE,
++                  sleep: pd.DataFrame | None = None) -> pd.DataFrame:
++    """Average daily reports only after applying the selected target sleep's strict cutoff.
++
++    PMSys timestamps are UTC. Fitbit's timezone-naive sleep clocks are local.
++    Without a selected target sleep a report remains available as history; when
++    a target exists but its start is unknown, no report can pass the cutoff.
++    Dates whose reports are all excluded remain present with missing wellness.
++    """
++    zone = _timezone(tz)
+     df = pd.read_csv(path)
+     df.columns = [c.strip().lower() for c in df.columns]
+     if "stress" not in df.columns:
+@@ -51,18 +68,24 @@ def read_wellness(path: Path, tz: str = config.PMDATA_TIMEZONE) -> pd.DataFrame:
+     time_col = next((c for c in ("effective_time_frame", "date", "timestamp") if c in df.columns), None)
+     if time_col is None:
+         raise ValueError(f"{path} has no timestamp column")
+-    ts = pd.to_datetime(df[time_col], errors="coerce", utc=True)
+-    try:
+-        ts = ts.dt.tz_convert(tz)
+-    except Exception:  # pragma: no cover - unknown tz string
+-        pass
+-    df["date"] = ts.dt.tz_localize(None).dt.normalize()
++    ts = pd.to_datetime(df[time_col], errors="coerce", utc=True, format="mixed")
++    if ts.isna().any():
++        raise ValueError(f"{path} has {int(ts.isna().sum())} missing or invalid wellness timestamps")
++    df["report_time"] = ts.dt.tz_convert(zone).dt.tz_localize(None)
++    df["date"] = df["report_time"].dt.normalize()
++    dates = pd.DatetimeIndex(df["date"].unique(), name="date")
+     keep = ["date"] + [c for c in WELLNESS_COLS if c in df.columns]
+-    df = df[keep].dropna(subset=["date"])
+     for c in keep[1:]:
+         df[c] = pd.to_numeric(df[c], errors="coerce")
+-    # Several reports on one day -> average them.
+-    return df.groupby("date", as_index=False).mean(numeric_only=True)
++    if sleep is not None:
++        targets = sleep[["night_end", "sleep_start"]].assign(
++            date=sleep["night_end"] - pd.Timedelta(days=1), has_target=True)
++        df = df.merge(targets[["date", "sleep_start", "has_target"]], on="date", how="left", validate="many_to_one")
++        allowed = df["has_target"].isna() | (df["report_time"] < df["sleep_start"])
++        log.info("%s: excluded %d reports at/after target bedtime or with unknown target start", path, int((~allowed).sum()))
++        df = df[allowed]
++    # Filter individual reports BEFORE averaging; retain excluded dates for the calendar.
++    return df[keep].groupby("date").mean(numeric_only=True).reindex(dates).sort_index().reset_index()
+ 
+ 
+ def is_night_start(start, start_hour: int = config.NIGHT_START_HOUR, end_hour: int = config.NIGHT_END_HOUR) -> bool:
+@@ -74,12 +97,20 @@ def is_night_start(start, start_hour: int = config.NIGHT_START_HOUR, end_hour: i
+     return bool(ts.hour >= start_hour or ts.hour < end_hour)
+ 
+ 
+-def read_sleep(path: Path, min_tib: float = config.MIN_TIME_IN_BED_MIN, night_filter: bool | None = None) -> pd.DataFrame:
++def select_sleep_logs(path: Path, min_tib: float = config.MIN_TIME_IN_BED_MIN,
++                      night_filter: bool | None = None, tz: str = config.PMDATA_TIMEZONE) -> pd.DataFrame:
+     """Nightly SE table of one participant. With the night filter (default ``config.PMDATA_NIGHT_FILTER``) only logs that
+     start between 18:00 and 06:00 local time are nights; the others (daytime naps Fitbit marked as main sleep) are dropped.
+     ``df.attrs['night_filter']`` holds the counts: logs_total, eligible (passed the main-sleep / time-in-bed / date checks),
+     dropped_not_night, kept_logs."""
++    zone = _timezone(tz)
+     night_filter = config.PMDATA_NIGHT_FILTER if night_filter is None else night_filter
++
++    def local_time(value):
++        stamp = pd.to_datetime(value, errors="coerce")
++        if pd.isna(stamp):
++            return pd.NaT
++        return stamp.tz_convert(zone).tz_localize(None) if stamp.tzinfo is not None else stamp
+     with open(path, "r", encoding="utf-8") as fh:
+         logs = json.load(fh)
+     if isinstance(logs, dict):  # some exports wrap the list
+@@ -95,12 +126,15 @@ def read_sleep(path: Path, min_tib: float = config.MIN_TIME_IN_BED_MIN, night_fi
+         if tib is None or asleep is None or date is None or tib < min_tib:
+             continue
+         eligible += 1
+-        if night_filter and not is_night_start(item.get("startTime")):
++        start = local_time(item.get("startTime"))
++        if night_filter and not is_night_start(start):
+             dropped += 1
+             continue
+         rows.append(
+             {
+                 "night_end": pd.to_datetime(date).normalize(),
++                "sleep_start": start,
++                "sleep_end": local_time(item.get("endTime")),
+                 "time_in_bed": float(tib),
+                 "minutes_asleep": float(asleep),
+                 "minutes_awake": float(item.get("minutesAwake", np.nan)),
+@@ -111,17 +145,25 @@ def read_sleep(path: Path, min_tib: float = config.MIN_TIME_IN_BED_MIN, night_fi
+               "kept_logs": int(len(rows))}
+     sl = pd.DataFrame(rows)
+     if sl.empty:
+-        out = pd.DataFrame(columns=["night_end", "se", "time_in_bed"])
++        out = pd.DataFrame({c: pd.Series(dtype="datetime64[ns]" if c in {"night_end", "sleep_start", "sleep_end"} else float)
++                            for c in ["night_end", "sleep_start", "sleep_end", "se", "time_in_bed",
++                                      "minutes_asleep", "minutes_awake", "minutes_to_fall_asleep"]})
+         out.attrs["night_filter"] = counts
+         return out
+     # Two main sleeps ending on the same date -> keep the longest.
+-    sl = sl.sort_values("time_in_bed").groupby("night_end", as_index=False).last()
++    # Keep an intact record, including missing timestamps (groupby.last can mix records).
++    sl = sl.sort_values("time_in_bed", kind="stable").drop_duplicates("night_end", keep="last")
+     sl["se"] = 100.0 * sl["minutes_asleep"] / sl["time_in_bed"]
+-    out = sl[(sl["se"] > 0) & (sl["se"] <= 100)].reset_index(drop=True)
++    out = sl[(sl["se"] > 0) & (sl["se"] <= 100)].sort_values("night_end").reset_index(drop=True)
+     out.attrs["night_filter"] = counts
+     return out
+ 
+ 
++def read_sleep(path: Path, min_tib: float = config.MIN_TIME_IN_BED_MIN, night_filter: bool | None = None) -> pd.DataFrame:
++    """Selected nightly SE and local sleep timestamps; shared with the timing audit."""
++    return select_sleep_logs(path, min_tib=min_tib, night_filter=night_filter)
++
++
+ def night_filter_report(root: Path | str = config.RAW_PMDATA_DIR) -> pd.DataFrame:
+     """Per participant: how many sleep logs the night filter drops (computed with the filter ON, whatever the flag)."""
+     rows = []
+@@ -146,18 +188,24 @@ def load_pmdata(
+         if not (wpath.exists() and spath.exists()):
+             log.warning("Skipping %s: missing wellness.csv or sleep.json", pdir.name)
+             continue
+-        w = read_wellness(wpath)
+         sl_all = read_sleep(spath)
++        w = read_wellness(wpath, sleep=sl_all)
+         c = sl_all.attrs.get("night_filter", {})
+         log.info("%s: %d sleep logs, %d eligible, %d dropped by the night filter (start not 18:00-06:00), %d kept",
+                  pdir.name, c.get("logs_total", 0), c.get("eligible", 0), c.get("dropped_not_night", 0),
+                  c.get("kept_logs", 0))
+-        s = sl_all[["night_end", "se"]]
++        s = sl_all[["night_end", "se", "sleep_start", "sleep_end"]]
+         # se_next: the night d -> d+1 ends on d+1. se_prev: the night ending on d.
+         nxt = s.assign(date=s["night_end"] - pd.Timedelta(days=1)).rename(columns={"se": "se_next"})
+         prv = s.rename(columns={"night_end": "date", "se": "se_prev"})
+-        df = w.merge(nxt[["date", "se_next"]], on="date", how="left")
+-        df = df.merge(prv[["date", "se_prev"]], on="date", how="left")
++        # Include sleep-only dates (and their target dates) before features are built.
++        dates = pd.concat([w["date"], nxt["date"], prv["date"]], ignore_index=True).dropna()
++        if dates.empty:
++            continue
++        df = pd.DataFrame({"date": pd.date_range(dates.min(), dates.max(), freq="D")})
++        df = df.merge(w, on="date", how="left", validate="one_to_one")
++        df = df.merge(nxt[["date", "se_next", "sleep_start", "sleep_end"]], on="date", how="left", validate="one_to_one")
++        df = df.merge(prv[["date", "se_prev"]], on="date", how="left", validate="one_to_one")
+         df.insert(0, "participant_id", pdir.name)
+         frames.append(df)
+     if not frames:
+diff --git a/stress2sleep/app/evaluation.py b/stress2sleep/app/evaluation.py
+index 99074e2..40cc5af 100644
+--- a/stress2sleep/app/evaluation.py
++++ b/stress2sleep/app/evaluation.py
+@@ -86,7 +86,7 @@ def participant_splits(data: pd.DataFrame, max_folds: int | None = None) -> list
+ def participant_cv(data: pd.DataFrame, model_kwargs: dict, max_folds: int | None = None,
+                    augment_fn: Callable[[pd.DataFrame], pd.DataFrame] | None = None,
+                    calibrate: bool = True, train_only_extra: bool = False,
+-                   splits: list | None = None) -> dict:
++                   splits: list | None = None, n_jobs: int = config.CV_N_JOBS) -> dict:
+     """Participant-held-out evaluation: leave-one-participant-out by default (``max_folds=None``),
+     otherwise grouped K-fold with at most ``max_folds`` folds.
+ 
+@@ -105,24 +105,34 @@ def participant_cv(data: pd.DataFrame, model_kwargs: dict, max_folds: int | None
+     gain = np.full(n, np.nan)
+     fold_r2 = []
+     fold_info = []  # per-fold model details (mixed-effects random-effect spread, ensemble weights)
+-    for tr, te in splits:
++    def fit_fold(tr, te):
+         train = data.iloc[tr]
+-        if augment_fn is not None:
+-            extra = augment_fn(train)
+-            train = extra if train_only_extra else pd.concat([train, extra], ignore_index=True)
+-        m = S2SModel(**model_kwargs).fit(train, calibrate=calibrate)
++        if set(train["participant_id"]) & set(data.iloc[te]["participant_id"]):
++            raise ValueError("participant CV splits must keep training and test participants disjoint")
++        m = S2SModel(**model_kwargs).fit(train, calibrate=calibrate, augment_fn=augment_fn,
++                                       train_only_extra=train_only_extra)
+         test = data.iloc[te]
+         if calibrate:
+-            pred[te], lo[te], hi[te] = m.predict_interval(test)
+-            pp[te] = m.prob_poor(test)
++            p, lower, upper = m.predict_interval(test)
++            probability = m.prob_poor(test)
+         else:
+-            pred[te] = m.predict(test)
+-        curves[te] = m.what_if(test)
+-        gain[te] = gain_if_stress_minus1(m, test)
++            p = m.predict(test)
++            lower, upper, probability = (np.full(len(te), np.nan) for _ in range(3))
+         info = {k: v for k, v in m.summary().items()
+                 if k in {"mixed_re_structure", "mixed_re_summary", "ensemble_weights"}}
+-        fold_info.append({"held_out": sorted(set(test["participant_id"])), **info})
+-        fold_r2.append(r2_score(test["se_next"], pred[te]) if len(te) > 1 else np.nan)
++        return (te, p, lower, upper, probability, m.what_if(test), gain_if_stress_minus1(m, test),
++                {"held_out": sorted(set(test["participant_id"])), **info},
++                r2_score(test["se_next"], p) if len(te) > 1 else np.nan)
++    if n_jobs == 1:
++        fitted = (fit_fold(tr, te) for tr, te in splits)
++    else:
++        from joblib import Parallel, delayed
++        fitted = Parallel(n_jobs=n_jobs)(delayed(fit_fold)(tr, te) for tr, te in splits)
++    for te, p, lower, upper, probability, whatif, contrast, info, score in fitted:
++        pred[te], lo[te], hi[te], pp[te] = p, lower, upper, probability
++        curves[te], gain[te] = whatif, contrast
++        fold_info.append(info)
++        fold_r2.append(score)
+     if calibrate and model_kwargs.get("kind") not in {"population_mean"}:
+         res = regression_metrics(data["se_next"], pred, lo, hi, pp)
+     elif calibrate:  # constant predictor: interval OK, ranking metrics meaningless
+@@ -138,13 +148,13 @@ def participant_cv(data: pd.DataFrame, model_kwargs: dict, max_folds: int | None
+     return {"metrics": res, "pred": pred, "curves": curves, "gain": gain, "fold_info": fold_info}
+ 
+ 
+-def temporal_split(data: pd.DataFrame, model_kwargs: dict, train_frac: float = 0.7) -> dict:
++def temporal_split(data: pd.DataFrame, model_kwargs: dict, train_frac: float = 0.7, augment_fn=None) -> dict:
+     """Per participant: first 70% of labelled days train, last 30% test."""
+     data = data.sort_values(["participant_id", "date"]).reset_index(drop=True)
+     rank = data.groupby("participant_id").cumcount()
+     size = data.groupby("participant_id")["date"].transform("size")
+     is_train = rank < (size * train_frac)
+-    m = S2SModel(**model_kwargs).fit(data[is_train])
++    m = S2SModel(**model_kwargs).fit(data[is_train], augment_fn=augment_fn)
+     test = data[~is_train]
+     p, lo, hi = m.predict_interval(test)
+     res = regression_metrics(test["se_next"], p, lo, hi, m.prob_poor(test))
+@@ -174,34 +184,60 @@ def block_permutation_importance(model: S2SModel, data: pd.DataFrame, blocks: di
+     return out
+ 
+ 
+-def stress_permutation_test(data: pd.DataFrame, model_kwargs: dict, n_perm: int = 19,
+-                            max_folds: int | None = None, seed: int = 0) -> dict:
++def crossfit_stress_gains(data: pd.DataFrame, model_kwargs: dict, splits: list) -> np.ndarray:
++    """The same held-out contrast as participant_cv, without unused curves/metrics."""
++    gains = np.full(len(data), np.nan)
++    for tr, te in splits:
++        train, test = data.iloc[tr], data.iloc[te]
++        if set(train.participant_id) & set(test.participant_id):
++            raise ValueError("participant CV splits must keep training and test participants disjoint")
++        model = S2SModel(**model_kwargs).fit(train, calibrate=False)
++        gains[te] = gain_if_stress_minus1(model, test)
++    return gains
++
++
++def stress_permutation_test(data: pd.DataFrame, model_kwargs: dict, n_perm: int = config.N_PERM,
++                            max_folds: int | None = None, seed: int = 0,
++                            n_jobs: int = config.PERM_N_JOBS) -> dict:
+     """Is the estimated stress effect larger than what the pipeline reports when
+     stress carries no information?
+ 
+-    Null datasets shuffle each participant's stress-feature rows among that
+-    participant's own days (all stress columns move together, so each row stays
+-    internally consistent and every person keeps their own stress distribution),
+-    which breaks the stress -> tonight's-SE link. A monotone model reports a
++    Null datasets circularly shift each participant's stress-feature block on
++    its calendar grid, including gaps, to preserve serial structure. A monotone model reports a
+     positive "effect" even on such data, so its raw what-if gain must be judged
+     against this null distribution rather than against zero.
+     """
+     from app.features import LAG_FEATURES, STRESS_FEATURES, _HELPERS
++    from app.permutation import circular_shift_columns, CircularShiftPlan
++    from app.ridge_effects import pmdata_gains
+ 
++    if n_perm < 1:
++        raise ValueError("n_perm must be positive")
+     cols = ["stress"] + [c for c in STRESS_FEATURES + LAG_FEATURES + _HELPERS if c != "stress"]
+-    obs = participant_cv(data, model_kwargs, max_folds=max_folds, calibrate=False)["metrics"]["est_gain_minus1"]
++    fast_ridge = model_kwargs == {"kind": "ridge"}
++    splits = participant_splits(data, max_folds)
++    def estimate(frame):
++        if fast_ridge:
++            return float(np.nanmean(pmdata_gains(frame, splits)))
++        return float(np.nanmean(crossfit_stress_gains(frame, model_kwargs, splits)))
++    obs = estimate(data)
++    shift_plan = CircularShiftPlan(data, cols)
+     rng = np.random.default_rng(seed)
+-    null = []
+-    for _ in range(n_perm):
+-        shuffled = data.copy()
+-        for _, idx in data.groupby("participant_id").indices.items():
+-            perm = rng.permutation(idx)
+-            shuffled.loc[shuffled.index[idx], cols] = data[cols].to_numpy()[perm]
+-        if "true_gain_minus1" in shuffled:
+-            shuffled = shuffled.drop(columns=["true_gain_minus1"])
+-        null.append(participant_cv(shuffled, model_kwargs, max_folds=max_folds, calibrate=False)
+-                    ["metrics"]["est_gain_minus1"])
+-    null = np.array(null)
++    def frames():
++        for _ in range(n_perm):
++            shuffled = circular_shift_columns(data, cols, rng, plan=shift_plan)
++            if "true_gain_minus1" in shuffled:
++                shuffled = shuffled.drop(columns=["true_gain_minus1"])
++            yield shuffled
++    # Draw shifts in the parent, in the original RNG order. Ridge power studies
++    # already parallelize across studies, so keep their inner permutations serial.
++    if fast_ridge or n_jobs == 1:
++        null = np.array([estimate(frame) for frame in frames()])
++    else:
++        from joblib import Parallel, delayed
++        null = np.array(Parallel(n_jobs=n_jobs)(delayed(estimate)(frame) for frame in frames()))
++    if obs is None or not np.isfinite(obs) or not np.isfinite(null).all():
++        raise ValueError("circular-shift effect is undefined; need more observed stress history")
+     return {
+         "observed_gain": float(obs),
+         "null_mean_gain": float(null.mean()),
+@@ -209,4 +245,5 @@ def stress_permutation_test(data: pd.DataFrame, model_kwargs: dict, n_perm: int
+         "excess_gain": float(obs - null.mean()),
+         "p_value": float((1 + np.sum(null >= obs)) / (n_perm + 1)),
+         "n_perm": n_perm,
++        "permutation_method": "within_participant_calendar_circular_shift",
+     }
+diff --git a/stress2sleep/app/features.py b/stress2sleep/app/features.py
+index 0300930..b08aee6 100644
+--- a/stress2sleep/app/features.py
++++ b/stress2sleep/app/features.py
+@@ -39,6 +39,25 @@ FEATURE_SETS = {
+     "full": STRESS_FEATURES + LAG_FEATURES + BASELINE_FEATURES + CONTEXT_FEATURES,
+ }
+ 
++# Dataset-specific multimodal registry. Kept separate from the PMData API's
++# historical stress feature sets: a missing modality is never fabricated there.
++MULTIMODAL_BLOCKS = {
++    "history": ["se_baseline", "se_prev", "se_prev_roll3", "se_n_past"],
++    "subjective": ["subj_t1", "subj_t3", "subj_tdev", "subj_n_answers"],
++    "behavioral": [f"act_{c}_{s}" for c in ["steps", "calories", "distance"] for s in ["sum", "coverage"]]
++                  + [f"act_lag_{c}" for c in ["lightly_active_minutes", "moderately_active_minutes",
++                                               "very_active_minutes", "sedentary_minutes"]],
++    "physiological": ["cardio_bpm_mean", "cardio_bpm_std", "cardio_bpm_max", "cardio_bpm_coverage",
++                      "cardio_lag_resting_hr", "cardio_lag_rmssd",
++                      "cardio_lag_resting_hr_missing", "cardio_lag_rmssd_missing"],
++}
++MULTIMODAL_FEATURE_SETS = {
++    "baseline_only": MULTIMODAL_BLOCKS["history"],
++    **{name: MULTIMODAL_BLOCKS["history"] + MULTIMODAL_BLOCKS[name]
++       for name in ["subjective", "behavioral", "physiological"]},
++    "all_3_modalities": sum(MULTIMODAL_BLOCKS.values(), []),
++}
++
+ # Private helper columns that let what-if analysis recompute stress features
+ # for a different value of today's stress without touching other days.
+ _HELPERS = ["_roll3_sum_others", "_roll3_n", "_past_mean", "_past_std", "_prev_streak"]
+diff --git a/stress2sleep/app/followups.py b/stress2sleep/app/followups.py
+index f7bb5ab..3ee792e 100644
+--- a/stress2sleep/app/followups.py
++++ b/stress2sleep/app/followups.py
+@@ -6,7 +6,6 @@ data-dependent fitted on training folds only, paired tests over participants.
+ """
+ from __future__ import annotations
+ 
+-import json
+ import math
+ from dataclasses import replace
+ from pathlib import Path
+@@ -19,7 +18,7 @@ from sklearn.pipeline import make_pipeline
+ from sklearn.preprocessing import StandardScaler
+ 
+ from app import comparison, config
+-from app.data.pmdata_loader import is_night_start
++from app.data.pmdata_loader import select_sleep_logs
+ from app.data.synthetic import SCMConfig, calibrate_from_real, generate
+ from app.evaluation import participant_splits, stress_permutation_test
+ from app.features import build_features, labelled
+@@ -29,27 +28,10 @@ BOOTSTRAP_SEED = 20240601
+ 
+ 
+ # ============================================================================================= E9: timing check
+-def _read_sleep_ends(path: Path) -> pd.DataFrame:
+-    """One row per night: dateOfSleep (the morning the night ended) and the local wake-up time."""
+-    with open(path, "r", encoding="utf-8") as fh:
+-        logs = json.load(fh)
+-    if isinstance(logs, dict):
+-        logs = logs.get("sleep", [])
+-    rows = []
+-    for item in logs:
+-        if item.get("mainSleep", item.get("isMainSleep", True)) is False:
+-            continue
+-        if item.get("dateOfSleep") is None or item.get("endTime") is None:
+-            continue
+-        if config.PMDATA_NIGHT_FILTER and not is_night_start(item.get("startTime")):
+-            continue  # same data definition as the loader: only logs starting 18:00-06:00 are nights
+-        rows.append({"night_end_date": pd.to_datetime(item["dateOfSleep"]).normalize(),
+-                     "wake_time": pd.to_datetime(item["endTime"], errors="coerce"),
+-                     "bed_time": pd.to_datetime(item.get("startTime"), errors="coerce")})
+-    sl = pd.DataFrame(rows).dropna(subset=["night_end_date", "wake_time"])
+-    if sl.empty:
+-        return pd.DataFrame(columns=["night_end_date", "wake_time", "bed_time"])
+-    return sl.sort_values("wake_time").groupby("night_end_date", as_index=False).last()
++def _read_sleep_ends(path: Path, tz: str = config.PMDATA_TIMEZONE) -> pd.DataFrame:
++    """Use the exact target sleep selection, retaining unknown clocks as NaT."""
++    return select_sleep_logs(path, tz=tz)[["night_end", "sleep_end", "sleep_start"]].rename(
++        columns={"night_end": "night_end_date", "sleep_end": "wake_time", "sleep_start": "bed_time"})
+ 
+ 
+ def report_time_check(root: Path | str | None = None, tz: str | None = None) -> dict:
+@@ -81,7 +63,7 @@ def report_time_check(root: Path | str | None = None, tz: str | None = None) ->
+                       "median_hour": float(h.median()), "p10_hour": float(h.quantile(0.1)),
+                       "p90_hour": float(h.quantile(0.9)),
+                       "share_05_to_12": float(((h >= 5) & (h < 12)).mean())})
+-        sl = _read_sleep_ends(spath)
++        sl = _read_sleep_ends(spath, tz=tz)
+         day = (pd.DataFrame({"date": ts.dt.normalize(), "t": ts}).sort_values("t")
+                .groupby("date").agg(first_report=("t", "first"), last_report=("t", "last")).reset_index())
+         # night that ENDED on the morning of this date (for "report after waking up")
+@@ -91,7 +73,7 @@ def report_time_check(root: Path | str | None = None, tz: str | None = None) ->
+         m = m.merge(nxt, on="date", how="left")
+         m["participant_id"] = pdir.name
+         m["after_wake"] = np.where(m["wake_time"].notna(), m["first_report"] >= m["wake_time"], np.nan)
+-        m["before_bed"] = np.where(m["bed_time"].notna(), m["last_report"] <= m["bed_time"], np.nan)
++        m["before_bed"] = np.where(m["bed_time"].notna(), m["last_report"] < m["bed_time"], np.nan)
+         m["gap_h"] = (m["first_report"] - m["wake_time"]).dt.total_seconds() / 3600
+         matched.append(m[["participant_id", "date", "after_wake", "before_bed", "gap_h"]])
+     allh = pd.concat(hours, ignore_index=True)
+@@ -351,17 +333,18 @@ def power_one_simulation(cfg_dict: dict, effect_scale: float, sim: int, n_perm:
+ 
+ 
+ def run_power_analysis(real_daily: pd.DataFrame, gains=(0.0, 0.25, 0.5, 1.0, 1.5), n_sims: int = 20,
+-                       n_perm: int = 19, n_jobs: int = 6, alpha: float = 0.05, verbose: bool = True,
+-                       n_probe: int = 300) -> dict:
+-    from joblib import Parallel, delayed
++                       n_perm: int = config.N_PERM, n_jobs: int = 6, alpha: float = config.SIGNIFICANCE_ALPHA, verbose: bool = True,
++                       n_probe: int = 300, checkpoint_dir=None) -> dict:
++    from app.checkpoints import checkpointed_map
+     base = calibrate_from_real(real_daily)
+     cfgs = {g: config_for_gain(base, g, n_probe=n_probe) for g in gains}
+     if verbose:
+         print("calibrated effect_scale per target gain:", {g: round(c.effect_scale, 3) for g, c in cfgs.items()},
+               flush=True)
+     tasks = [(g, j) for g in gains for j in range(n_sims)]
+-    out = Parallel(n_jobs=n_jobs, verbose=0)(
+-        delayed(power_one_simulation)(cfgs[g].to_dict(), cfgs[g].effect_scale, j, n_perm) for g, j in tasks)
++    out = checkpointed_map(power_one_simulation,
++                          [(cfgs[g].to_dict(), cfgs[g].effect_scale, j, n_perm) for g, j in tasks],
++                          directory=checkpoint_dir, n_jobs=n_jobs, verbose=verbose)
+     sims = pd.DataFrame(out)
+     sims.insert(0, "target_gain", [g for g, _ in tasks])
+     sims["detected"] = sims["p_value"] <= alpha
+diff --git a/stress2sleep/app/followups_report.py b/stress2sleep/app/followups_report.py
+index a604813..03c6673 100644
+--- a/stress2sleep/app/followups_report.py
++++ b/stress2sleep/app/followups_report.py
+@@ -4,6 +4,7 @@ from __future__ import annotations
+ import numpy as np
+ import pandas as pd
+ 
++from app import config
+ from app.data.synthetic import SCMConfig
+ from app.followups import EXPLORATORY_LABEL, smallest_effect_at_power
+ 
+@@ -29,10 +30,10 @@ def _direction_sentence(name: str, tests: pd.DataFrame, slopes: pd.DataFrame, un
+     s = slopes[slopes["direction"] == name].iloc[0]
+     p_adj = t["p_holm_primary"]
+     if not pd.isna(p_adj):
+-        better = (t["mae_diff"] < 0) and (p_adj < 0.05)
++        better = (t["mae_diff"] < 0) and (p_adj <= config.SIGNIFICANCE_ALPHA)
+         ptxt = f"Holm p = {p_adj:.3f}"
+     else:
+-        better = (t["mae_diff"] < 0) and (t["wilcoxon_p"] < 0.05)
++        better = (t["mae_diff"] < 0) and (t["wilcoxon_p"] <= config.SIGNIFICANCE_ALPHA)
+         ptxt = f"Wilcoxon p = {t['wilcoxon_p']:.3f} (sensitivity run, not in the Holm family)"
+     verdict = ("adds predictive value beyond the person's own history" if better else
+                "does not add detectable predictive value beyond the person's own history (a tie, so the simpler "
+@@ -151,7 +152,7 @@ def e10_summary(res: dict, observed_pmdata_gain: float | None = None, observed_p
+         "## Question", "",
+         "If stress really changed next-night sleep efficiency by a given amount in a study like PMData (same number "
+         "of people, days, stress and SE variability), how often would the project's pipeline - ridge, "
+-        "leave-one-participant-out, within-person stress permutation test - report an effect that beats the "
++        "leave-one-participant-out, within-person calendar circular-shift test - report an effect that beats the "
+         f"permutation null? Power = share of simulated studies with permutation p <= {res['alpha']:.2f}.", "",
+         "## Setup", "",
+         "- Synthetic structural model calibrated to **all** PMData participants (`calibrate_from_real`). This is a "
+@@ -162,7 +163,7 @@ def e10_summary(res: dict, observed_pmdata_gain: float | None = None, observed_p
+         "- The stress effect is set separately for each effect size so that the model's own true gain (SE points "
+         "gained if today's stress were one level lower, averaged over days with stress >= 2) equals the target. The "
+         "'realised true gain' column is the average actually obtained in the simulated studies.",
+-        f"- {n_sims} simulated studies per effect size, ridge only, {n_perm} within-person permutations, "
++        f"- {n_sims} simulated studies per effect size, ridge only, {n_perm} within-person circular shifts, "
+         f"leave-one-participant-out. The same {n_sims} data seeds are used for every effect size, so differences "
+         "between rows are not simulation noise.", "",
+         "## Result", "",
+@@ -180,13 +181,11 @@ def e10_summary(res: dict, observed_pmdata_gain: float | None = None, observed_p
+     if len(fp):
+         r = fp.iloc[0]
+         lines += ["", f"False-positive rate at effect 0: {int(r['n_detected'])} of {int(r['n_sims'])} simulated studies "
+-                      f"({r['power']:.2f}; a valid test is expected near or below 0.05, and with only {n_sims} "
+-                      f"simulations this is a rough check). With {n_perm} permutations the smallest possible p-value is "
+-                      f"{1 / (n_perm + 1):.2f}, so 'detected' at effect 0 is expected in about 1 of {n_perm + 1} studies (0.05); getting "
+-                      f"{int(r['n_detected'])} or more of {int(r['n_sims'])} at that rate is not unusual "
+-                      f"(binomial p = {_binom_tail(int(r['n_detected']), int(r['n_sims']), 1 / (n_perm + 1)):.2f}), so this is no "
+-                      f"evidence of an inflated false-positive rate. 'Detected' means the observed gain exceeded all {n_perm} "
+-                      "permuted gains."]
++                  f"({r['power']:.2f}); nominal alpha {res['alpha']:.2f}. The Monte Carlo p-value resolution is "
++                  f"{1 / (n_perm + 1):.4f} with {n_perm} circular-shift permutations. "
++                  f"Binomial upper-tail diagnostic at nominal alpha: "
++                  f"{_binom_tail(int(r['n_detected']), int(r['n_sims']), res['alpha']):.2f}. "
++                  "Few simulations cannot establish correct type-I error control."]
+     if observed_pmdata_gain is not None:
+         pos = pw[pw["target_gain"] > 0]
+         ratio = float((pos["est_gain_mean"] / pos["realised_true_gain_mean"]).mean())
+diff --git a/stress2sleep/app/lifesnaps.py b/stress2sleep/app/lifesnaps.py
+index 2176de8..5bf8fbe 100644
+--- a/stress2sleep/app/lifesnaps.py
++++ b/stress2sleep/app/lifesnaps.py
+@@ -2,7 +2,7 @@
+ 
+ Question: does the previous day's self-reported tension (SEMA TENSE/ANXIOUS answers made 09:00-20:59) help forecast the sleep efficiency of the
+ night ending on the morning of the next day, beyond the person's own baseline? Leakage-safe design as in E5/E6/E12: leave-one-participant-out, ridge and
+-random forest vs the personal baseline, within-person permutation test, TOST. Fitbit's stress score, night physiology and every other column are NOT inputs.
++random forest vs the personal baseline, within-person circular-shift test, approximate refit-bootstrap equivalence check. Fitbit's stress score, night physiology and every other column are NOT inputs.
+ """
+ from __future__ import annotations
+ 
+@@ -16,7 +16,7 @@ from sklearn.linear_model import Ridge
+ from sklearn.pipeline import make_pipeline
+ from sklearn.preprocessing import StandardScaler
+ 
+-from app import comparison
++from app import comparison, config
+ from app.evaluation import participant_splits
+ from app.timing_audit import cluster_bootstrap_mean, tost_from_bootstrap
+ 
+@@ -24,7 +24,7 @@ SEMA_HOURS = (9, 20)            # answers made 09:00-20:59
+ MIN_TIB, MAX_TIB = 180, 960     # minutes in bed (minutesAsleep + minutesAwake)
+ SEED = 20240601
+ N_BOOT = 2000
+-N_PERM = 199
++N_PERM = config.N_PERM
+ INPUTS = ["t1", "t3", "tdev"]
+ HELPERS = ["_o_sum", "_o_n", "_past_mean"]
+ 
+@@ -39,6 +39,138 @@ def load_raw(root: Path | str):
+     return d, h
+ 
+ 
++# Separate multimodal loaders: the E14 replication above retains its own protocol.
++ACTIVITY_MINUTES = ["lightly_active_minutes", "moderately_active_minutes", "very_active_minutes", "sedentary_minutes"]
++ZONE_TOTALS = ["minutes_in_default_zone_1", "minutes_below_default_zone_1",
++               "minutes_in_default_zone_2", "minutes_in_default_zone_3"]
++
++
++def quality_filter_daily(d: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
++    """Locked physiological-zero and non-wear rules, before any lag construction."""
++    out, audit = d.copy(), {}
++    for c in ["rmssd", "nremhr", "full_sleep_breathing_rate"]:
++        if c not in out:
++            out[c] = np.nan
++        if c in out:
++            out[c] = pd.to_numeric(out[c], errors="coerce")
++            bad = out[c].eq(0)
++            audit[c + "_zeros_masked"] = int(bad.sum())
++            out.loc[bad, c] = np.nan
++    for c in ["steps", "bpm", "resting_hr"] + ACTIVITY_MINUTES:
++        if c not in out:
++            out[c] = np.nan
++        out[c] = pd.to_numeric(out[c], errors="coerce")
++    bad = out.sedentary_minutes.eq(1440) & out.steps.isna() & out.bpm.isna()
++    audit["nonwear_sedentary_masked"] = int(bad.sum())
++    out.loc[bad, "sedentary_minutes"] = np.nan
++    return out, audit
++
++
++def dedupe_modality_hourly(h: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
++    """Discard exact duplicates, then ignore conflicts confined to unused fields.
++
++    Used signals must agree at each participant/date/hour. Never arbitrarily
++    choose between conflicting sensor measurements. Midnight zone totals,
++    temperature, SCL and Fitbit composites cannot enter the whitelisted frame.
++    """
++    key = ["id", "date", "hour"]
++    exact = h.drop_duplicates()
++    columns = key + ["steps", "calories", "distance", "bpm", "TENSE/ANXIOUS"]
++    used = exact.reindex(columns=columns).copy()
++    used["date"] = pd.to_datetime(used.date).dt.normalize()
++    used["hour"] = pd.to_numeric(used.hour, errors="coerce")
++    if used[key].isna().any().any() or not (used.hour.between(0, 23) & used.hour.mod(1).eq(0)).all():
++        raise ValueError("Hourly modalities require valid id/date and integer hours 0..23")
++    for c in columns[3:]:
++        used[c] = pd.to_numeric(used[c], errors="coerce")
++    conflict = used.groupby(key)[columns[3:]].nunique(dropna=True).gt(1)
++    if conflict.any().any():
++        raise ValueError("Conflicting hourly modality values: " + str(conflict.columns[conflict.any()].tolist()))
++    clean = used.groupby(key, as_index=False, sort=True).first()
++    return clean, {"raw_rows": len(h), "exact_duplicate_rows_dropped": len(h)-len(exact),
++                   "additional_duplicate_keys_collapsed": len(exact)-len(clean),
++                   "clean_rows": len(clean), "excluded_hour0_daily_zone_fields": ZONE_TOTALS}
++
++
++def behavioral_daily(h: pd.DataFrame) -> pd.DataFrame:
++    """Observed sums and coverage, hours 0..19 only; midnight activity IS valid.
++
++    No observed hours -> NaN sum and zero coverage. Partial sums are never
++    extrapolated to full-day totals. No minimum coverage/cohort filter is imposed.
++    """
++    pre = h[h.hour.between(0, 19)]
++    grouped = pre.groupby(["id", "date"])
++    out = []
++    for c in ["steps", "calories", "distance"]:
++        out += [grouped[c].sum(min_count=1).rename(f"act_{c}_sum"),
++                (grouped[c].count()/20).rename(f"act_{c}_coverage")]
++    return pd.concat(out, axis=1).reset_index()
++
++
++def physiological_daily(h: pd.DataFrame) -> pd.DataFrame:
++    """Daytime hourly-mean BPM summaries, hours 9..19; std uses ddof=0, not HRV."""
++    g = h[h.hour.between(9, 19)].groupby(["id", "date"]).bpm
++    return pd.concat([g.mean().rename("cardio_bpm_mean"), g.std(ddof=0).rename("cardio_bpm_std"),
++                      g.max().rename("cardio_bpm_max"), (g.count()/11).rename("cardio_bpm_coverage")], axis=1).reset_index()
++
++
++def build_multimodal_features(d: pd.DataFrame, h: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
++    """Complete participant calendar, indexed by target night END date D.
++
++    Hourly predictors use forecast day d=D-1; daily summaries use d-1=D-2.
++    All histories are built before selecting labelled prediction rows.
++    No imputation/scaling or cross-participant transformation occurs here.
++    """
++    from app.features import MULTIMODAL_BLOCKS
++    daily, qa = quality_filter_daily(d)
++    hourly, duplicates = dedupe_modality_hourly(h)
++    daily["date"] = pd.to_datetime(daily.date).dt.normalize()
++    if daily.duplicated(["id", "date"]).any():
++        raise ValueError("Daily modalities need unique participant/date rows")
++    union = pd.concat([daily[["id", "date"]], hourly[["id", "date"]]])
++    spans = union.groupby("id").date.agg(["min", "max"])
++    calendar = pd.concat([pd.DataFrame({"id": pid, "date": pd.date_range(r['min'], r['max'])})
++                          for pid, r in spans.iterrows()], ignore_index=True)
++    out = calendar.merge(outcome_table(daily)[["id", "date", "se"]], on=["id", "date"], how="left", validate="one_to_one")
++    for table in [daily_tension(hourly, (9, 19)), behavioral_daily(hourly), physiological_daily(hourly),
++                  daily[["id", "date", "resting_hr", "rmssd"] + ACTIVITY_MINUTES]]:
++        out = out.merge(table, on=["id", "date"], how="left", validate="one_to_one")
++    coverage = [c for c in MULTIMODAL_BLOCKS['behavioral']+MULTIMODAL_BLOCKS['physiological'] if c.endswith('_coverage')]
++    out[coverage] = out[coverage].fillna(0.)
++    rows = []
++    for pid, g in out.groupby("id", sort=True):
++        g = g.sort_values("date").reset_index(drop=True)
++        past = g.se.shift(1)
++        f = pd.DataFrame({"participant_id": pid, "date": g.date, "y": g.se,
++                          "se_baseline": past.expanding(min_periods=1).mean(), "se_prev": past,
++                          "se_prev_roll3": past.rolling(3, min_periods=1).mean(),
++                          "se_n_past": past.expanding().count(), "subj_t1": g['share'].shift(1),
++                          "subj_t3": g['share'].shift(1).rolling(3, min_periods=1).mean(),
++                          "subj_tdev": g['share'].shift(1)-g['share'].shift(2).expanding(min_periods=1).mean(),
++                          "subj_n_answers": g.n_answers.fillna(0.).shift(1)})
++        for c in MULTIMODAL_BLOCKS['behavioral'][:6]+MULTIMODAL_BLOCKS['physiological'][:4]:
++            f[c] = g[c].shift(1)
++        for c in ACTIVITY_MINUTES:
++            f['act_lag_'+c] = g[c].shift(2)
++        for c in ['resting_hr', 'rmssd']:
++            f['cardio_lag_'+c] = g[c].shift(2)
++            f['cardio_lag_'+c+'_missing'] = f['cardio_lag_'+c].isna().astype(float)
++        rows.append(f)
++    frame = pd.concat(rows, ignore_index=True)
++    return frame, {"quality": qa, "deduplication": duplicates, "calendar_rows": len(frame),
++                   "participants": int(frame.participant_id.nunique()), "target_date": "night ending D",
++                   "hourly_input_date": "D-1", "daily_summary_input_date": "D-2",
++                   "behavioral_hours": [0, 19], "physiological_and_subjective_hours": [9, 19],
++                   "minimum_hourly_coverage_filter": None, "hourly_timezone": "dataset wall clock; offset unavailable"}
++
++
++def multimodal_analysis_frame(frame: pd.DataFrame, min_nights: int = 20) -> pd.DataFrame:
++    """Frozen cohort uses eligible outcome + prior sleep, never modality completeness."""
++    eligible = frame[frame.y.notna() & frame.se_baseline.notna()].copy()
++    counts = eligible.groupby('participant_id').size()
++    return eligible[eligible.participant_id.isin(counts[counts >= min_nights].index)].reset_index(drop=True)
++
++
+ def dedupe_hourly(h: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+     """Rows that repeat (id, date, hour): keep the first in file order. Reports what was found."""
+     key = ["id", "date", "hour"]
+@@ -188,29 +320,33 @@ def per_participant_mae(frame: pd.DataFrame, pred) -> pd.Series:
+     return pd.Series(err).groupby(frame["participant_id"].to_numpy()).mean()
+ 
+ 
+-def shuffled_within_participant(frame: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
+-    """Shuffle the person's tension features (t1 and its helper columns) together among the person's own nights, then recompute t3 and tdev."""
+-    out = frame.copy()
++def shuffled_within_participant(frame: pd.DataFrame, rng: np.random.Generator, plan=None) -> pd.DataFrame:
++    """Circularly shift the tension/helper block on each person's calendar, then recompute features."""
++    from app.permutation import circular_shift_columns
+     cols = ["t1"] + HELPERS
+-    for _, idx in frame.groupby("participant_id").indices.items():
+-        perm = rng.permutation(idx)
+-        out.iloc[idx, [out.columns.get_loc(c) for c in cols]] = frame[cols].to_numpy()[perm]
++    out = circular_shift_columns(frame, cols, rng, plan=plan)
+     out["t3"], out["tdev"] = tension_features(out["t1"], out["_o_sum"], out["_o_n"], out["_past_mean"])
+     return out
+ 
+ 
+ def permutation_test(frame: pd.DataFrame, splits, observed: float, n_perm: int = N_PERM, seed: int = 0) -> dict:
+-    """One-sided within-person permutation test of the ridge effect: p = (1 + count(null >= observed)) / (n_perm + 1)."""
++    """One-sided calendar circular-shift test: p = (1 + count(null >= observed)) / (n_perm + 1)."""
++    if n_perm < 1:
++        raise ValueError("n_perm must be positive")
+     rng = np.random.default_rng(seed)
+-    null = np.array([float(np.nanmean(fit_predict(shuffled_within_participant(frame, rng), "ridge", splits)["effect"])) for _ in range(n_perm)])
++    from app.ridge_effects import lifesnaps_effects
++    from app.permutation import CircularShiftPlan
++    shift_plan = CircularShiftPlan(frame, ["t1"] + HELPERS)
++    null = np.array([float(np.nanmean(lifesnaps_effects(shuffled_within_participant(frame, rng, shift_plan), splits))) for _ in range(n_perm)])
+     return {"observed": float(observed), "null_mean": float(null.mean()), "null_sd": float(null.std()),
+-            "p_one_sided": float((1 + np.sum(null >= observed)) / (n_perm + 1)), "n_perm": int(n_perm)}
++            "p_one_sided": float((1 + np.sum(null >= observed)) / (n_perm + 1)), "n_perm": int(n_perm),
++            "permutation_method": "within_participant_calendar_circular_shift"}
+ 
+ 
+-def h1_verdict(mae_ridge: pd.Series, mae_base: pd.Series, p: float, alpha: float = 0.05) -> dict:
+-    better = bool(p < alpha and mae_ridge.mean() < mae_base.mean())
++def h1_verdict(mae_ridge: pd.Series, mae_base: pd.Series, p: float, alpha: float = config.SIGNIFICANCE_ALPHA) -> dict:
++    better = bool(p <= alpha and mae_ridge.mean() < mae_base.mean())
+     return {"supported": better, "sentence": ("H1 supported: ridge with the previous day's tension share has a lower MAE than the personal baseline "
+-                                              "(paired Wilcoxon p < 0.05)." if better else
++                                              "(paired Wilcoxon p <= 0.05)." if better else
+                                               "H1 not supported: ridge with the previous day's tension share is not significantly better than the "
+                                               "personal baseline (a tie; the simpler baseline is preferred).")}
+ 
+@@ -226,11 +362,17 @@ def compare_to_baseline(frame: pd.DataFrame, res: dict, label: str, n_boot: int
+             "wilcoxon_p": float(comparison.wilcoxon_p(mae["model"], mae["baseline"])), "_mae": mae}
+ 
+ 
+-def effect_tost(frame: pd.DataFrame, effect: np.ndarray, bound: float, n_boot: int = N_BOOT, seed: int = SEED) -> dict:
++def effect_tost(frame: pd.DataFrame, effect: np.ndarray, bound: float, n_boot: int = N_BOOT, seed: int = SEED,
++                refit: bool = True) -> dict:
++    """Primary refit-bootstrap effect interval; fixed-model interval is a secondary diagnostic."""
++    from app import refit_bootstrap as RB
+     vals = np.asarray(effect, float)
+     est = float(np.nanmean(vals))
+     boot = cluster_bootstrap_mean(vals, frame["participant_id"].to_numpy(), n_boot, seed)
+-    r = tost_from_bootstrap(boot, est, bound)
++    fixed = tost_from_bootstrap(boot, est, bound)
++    r = RB.summarise(RB.refit_bootstrap(RB.split_units(frame), RB.fit_effect_e14, n_boot, seed, config.REFIT_N_JOBS), est, bound) if refit else fixed
++    if refit:
++        r.update(fixed_model_ci90_lo=fixed["ci90_lo"], fixed_model_ci90_hi=fixed["ci90_hi"])
+     r["n_nights"] = int(np.sum(~np.isnan(vals)))
+     r["n_participants"] = int(frame["participant_id"].nunique())
+     return r
+@@ -265,7 +407,7 @@ def run_primary(feats: pd.DataFrame, bound: float, n_perm: int = N_PERM, n_boot:
+ 
+ def fold_effect(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
+     """The ridge effect pred(t1 = 0) - pred(t1 = 1) of ``test`` for a model fitted on ``train`` (one leave-one-participant-out fold, same arithmetic as
+-    ``fit_predict``). Used by the post-hoc refit bootstrap."""
++    ``fit_predict``). Used by the primary refit bootstrap."""
+     y = train["y"].to_numpy(float)
+     train_mean = float(np.mean(y))
+     b_tr = train["baseline"].fillna(train_mean).to_numpy()
+diff --git a/stress2sleep/app/lifesnaps_power.py b/stress2sleep/app/lifesnaps_power.py
+index 20fd225..3b1b042 100644
+--- a/stress2sleep/app/lifesnaps_power.py
++++ b/stress2sleep/app/lifesnaps_power.py
+@@ -12,14 +12,14 @@ import numpy as np
+ import pandas as pd
+ from scipy import stats
+ 
+-from app import lifesnaps as L
++from app import config, lifesnaps as L
+ from app.evaluation import participant_splits
+ from app.followups import wilson_ci
+ 
+ SEED = 20240601
+ BETA_GRID = [0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0]
+ N_SIMS = 40
+-N_PERM_POWER = 99
++N_PERM_POWER = config.N_PERM
+ POWER_TARGET = 0.80
+ BETA_MAX = 16.0
+ 
+@@ -114,7 +114,7 @@ def power_one(cal: dict, beta: float, sim: int, rho: float, kappa: float, n_perm
+     splits = participant_splits(fr)
+     obs = float(np.nanmean(L.fit_predict(fr, "ridge", splits)["effect"]))
+     t = L.permutation_test(fr, splits, obs, n_perm=n_perm, seed=sim)
+-    return {"beta": beta, "sim": sim, "observed_effect": obs, "p_one_sided": t["p_one_sided"], "detected": t["p_one_sided"] <= 0.05,
++    return {"beta": beta, "sim": sim, "observed_effect": obs, "p_one_sided": t["p_one_sided"], "detected": t["p_one_sided"] <= config.SIGNIFICANCE_ALPHA,
+             "n_nights": int(len(fr))}
+ 
+ 
+@@ -143,14 +143,16 @@ def summarise(sims: pd.DataFrame) -> pd.DataFrame:
+     return pd.DataFrame(rows).sort_values("beta").reset_index(drop=True)
+ 
+ 
+-def run_power(cal: dict, n_sims: int = N_SIMS, n_perm: int = N_PERM_POWER, n_jobs: int = 8, betas=None, verbose: bool = True) -> dict:
+-    from joblib import Parallel, delayed
++def run_power(cal: dict, n_sims: int = N_SIMS, n_perm: int = N_PERM_POWER, n_jobs: int = 8, betas=None, verbose: bool = True,
++              checkpoint_dir=None) -> dict:
++    from app.checkpoints import checkpointed_map
+     rho, kappa = fit_persistence(cal)
+     betas = list(betas if betas is not None else BETA_GRID)
+     all_sims = []
+ 
+     def run(bs):
+-        out = Parallel(n_jobs=n_jobs)(delayed(power_one)(cal, b, j, rho, kappa, n_perm) for b in bs for j in range(n_sims))
++        out = checkpointed_map(power_one, [(cal, b, j, rho, kappa, n_perm) for b in bs for j in range(n_sims)],
++                               directory=checkpoint_dir, n_jobs=n_jobs, verbose=verbose)
+         return pd.DataFrame(out)
+ 
+     sims = run(betas)
+diff --git a/stress2sleep/app/lifesnaps_report.py b/stress2sleep/app/lifesnaps_report.py
+index ede73e7..d51f8f4 100644
+--- a/stress2sleep/app/lifesnaps_report.py
++++ b/stress2sleep/app/lifesnaps_report.py
+@@ -4,7 +4,7 @@ from __future__ import annotations
+ import numpy as np
+ import pandas as pd
+ 
+-LABEL = ("Pre-specified replication (rules in NEXT_STEPS.md, section 'E14 (approved)', written before any LifeSnaps model was run); "
++LABEL = ("Revised LifeSnaps replication; current settings and execution provenance are recorded in the run manifest; "
+          "associations, not causal effects")
+ 
+ 
+@@ -52,12 +52,14 @@ def power_summary(res: dict, cal: dict) -> str:
+         lines += [f"**The effect detected with 80% power is {b['beta_exact']:.3f} SE points (linear interpolation of the power curve); rounded up to the next "
+                   f"0.05 this gives the TOST bound = {b['bound']:.2f} SE points (tension share 0 vs 1).**"]
+     lines += ["", "## Limitations", "",
++              "- This simulation-derived detectability bound is not a smallest scientifically or clinically meaningful effect.",
+               "- Real missing days and unequal gaps are not simulated, so the true power is somewhat lower and the bound somewhat optimistic.",
+               "- The effect is assumed linear, the same for everyone and acting on the previous day's share only. Associations, not causal effects."]
+     return "\n".join(lines) + "\n"
+ 
+ 
+ def e14_summary(res: dict, steps: pd.DataFrame, dedupe: dict, sens: pd.DataFrame, bound: float) -> str:
++    from app.refit_bootstrap import equivalence_report_lines
+     c, f, perm, tost, v = res["cmp_ridge"], res["cmp_rf"], res["perm"], res["tost"], res["verdict"]
+     holm = res["holm"]
+     prim = pd.DataFrame([{"model": "ridge (tension share on day D-1 + baseline)", "pooled MAE": c["pooled_mae_model"],
+@@ -71,6 +73,7 @@ def e14_summary(res: dict, steps: pd.DataFrame, dedupe: dict, sens: pd.DataFrame
+     st = steps.copy()
+     lines = [
+         "# E14: LifeSnaps replication", "", f"**{LABEL}.**", "",
++        "Methodological revision: primary uncertainty now uses refit bootstrap; permutation nulls use calendar circular shifts.", "",
+         "## Verdict (H1)", "", f"**{v['sentence']}**", "",
+         "## Selection (participants and nights lost at every step)", "", _md(st), "",
+         f"De-duplication of the hourly file: {dedupe['extra_rows_dropped']} extra rows over {dedupe['duplicated_keys']} duplicated (id, date, hour) keys dropped (first row "
+@@ -82,28 +85,16 @@ def e14_summary(res: dict, steps: pd.DataFrame, dedupe: dict, sens: pd.DataFrame
+         "Primary test: ridge vs the personal baseline, two-sided paired Wilcoxon over participants on per-participant MAE (negative difference = ridge better).", "",
+         "### Secondary (Holm over 2)", "",
+         _md(pd.DataFrame([{"test": "random forest vs personal baseline (Wilcoxon)", "raw p": f["wilcoxon_p"], "Holm p": holm[0]},
+-                          {"test": f"ridge stress effect, within-person permutation test (one-sided, {perm['n_perm']} permutations)",
++                          {"test": f"ridge stress effect, within-person circular-shift test (one-sided, {perm['n_perm']} permutations)",
+                            "raw p": perm["p_one_sided"], "Holm p": holm[1]}]), {"raw p": "{:.4f}", "Holm p": "{:.4f}"}), "",
+         f"The ridge effect (predicted SE with tension share 0 minus predicted SE with share 1) is {perm['observed']:+.3f} SE points; the permutation null has mean "
+         f"{perm['null_mean']:+.3f} (SD {perm['null_sd']:.3f}).", "",
+-        "### TOST equivalence of the ridge effect", "",
+-        _md(pd.DataFrame([{"estimate": tost["estimate"], "90% CI lo": tost["ci90_lo"], "90% CI hi": tost["ci90_hi"], "bound": bound,
+-                           "p lower": tost["p_lower"], "p upper": tost["p_upper"], "TOST p": tost["p_tost"]}]),
+-            {"estimate": "{:+.3f}", "90% CI lo": "{:+.3f}", "90% CI hi": "{:+.3f}", "bound": "{:.2f}", "p lower": "{:.4f}", "p upper": "{:.4f}", "TOST p": "{:.4f}"}), "",
+-        (f"**Equivalence within +-{bound:.2f} SE points (tension share 0 vs 1) is concluded** (both one-sided p < 0.05; the 90% CI lies inside the bounds)."
+-         if tost["equivalent"] else
+-         f"**Equivalence within +-{bound:.2f} SE points is NOT shown** (TOST p = {tost['p_tost']:.4f}); this is not evidence of an effect, only that the data cannot "
+-         "exclude effects of that size. The bound is the effect detected with 80% power in the pre-run power simulation."), "",
+-        (f"Caution on the interval: the cluster bootstrap resamples participants but keeps the out-of-fold models fixed, so its CI "
+-         f"({tost['ci90_hi'] - tost['ci90_lo']:.3f} wide) mainly reflects how little the effect varies between nights and understates the uncertainty. "
+-         f"As a rough post-hoc cross-check (not pre-specified), the spread of the permutation null (SD {perm['null_sd']:.2f}) gives "
+-         f"{tost['estimate'] - 1.645 * perm['null_sd']:+.2f} to {tost['estimate'] + 1.645 * perm['null_sd']:+.2f}, which "
+-         + ("also lies inside" if (tost['estimate'] - 1.645 * perm['null_sd'] > -bound and tost['estimate'] + 1.645 * perm['null_sd'] < bound) else "does NOT lie inside")
+-         + f" +-{bound:.2f}."), "",
++        *equivalence_report_lines(tost, "SE points, tension share 0 vs 1"),
+         "## Sensitivity analyses (reported, not part of the verdict)", "", _md(sens, {"diff vs baseline": "{:+.3f}", "Wilcoxon p": "{:.4f}",
+                                                                                       "effect": "{:+.3f}", "90% CI lo": "{:+.3f}", "90% CI hi": "{:+.3f}"}), "",
+         "The same-day run is labelled an audit: with the evidence that row D is the night ending on D, answers on day D come after that night.", "",
+         "## Limitations", "",
++        "- Circular shifts preserve cyclic serial structure on the observed calendar grid, including gaps; their null interpretation assumes sufficient stationarity.",
+         "- Without start times, long daytime sleeps inside the 180-960 minute window cannot be detected; the 18:00-06:00 rule of PMData cannot be applied.",
+         "- Tension is a binary SEMA flag aggregated to a share of 1-3 answers per day; the effect unit is 'share 0 vs 1', not comparable with PMData's 1-5 scale.",
+         "- Many days are missing (watch wear, prompt compliance); participants are very unbalanced; the sample is small and the TOST bound comes from a power simulation "
+diff --git a/stress2sleep/app/mmash.py b/stress2sleep/app/mmash.py
+index 4248627..b665895 100644
+--- a/stress2sleep/app/mmash.py
++++ b/stress2sleep/app/mmash.py
+@@ -13,7 +13,7 @@ import pandas as pd
+ from scipy import stats
+ from scipy.optimize import brentq
+ 
+-from app import comparison
++from app import comparison, config
+ 
+ SEED = 20240601
+ N_BOOT = 2000
+@@ -132,7 +132,7 @@ def build_table(root: Path | str) -> pd.DataFrame:
+ 
+ 
+ # ------------------------------------------------------------------------------------------------ statistics
+-def min_detectable_rho(n: int, alpha: float = 0.05, power: float = 0.8, two_sided: bool = False, spearman: bool = True) -> float:
++def min_detectable_rho(n: int, alpha: float = config.SIGNIFICANCE_ALPHA, power: float = 0.8, two_sided: bool = False, spearman: bool = True) -> float:
+     """Smallest |rho| detectable with the given power: atanh(r) = (z_alpha + z_power) * SE(r), SE = sqrt(c / (n - 3)), c = 1 + r^2/2
+     for Spearman (Fieller) and 1 for Pearson."""
+     if n <= 4:
+@@ -194,10 +194,10 @@ def run_e13(table: pd.DataFrame, n_boot: int = N_BOOT) -> dict:
+             "mdr_n22_two_sided": min_detectable_rho(22, 0.05, 0.8, True)}
+ 
+ 
+-def e13_verdict(prim: dict, alpha: float = 0.05) -> dict:
+-    """H1 (negative correlation) is supported only if the one-sided p < alpha and rho < 0."""
+-    ok = bool(np.isfinite(prim["p_one_sided_less"]) and prim["rho"] < 0 and prim["p_one_sided_less"] < alpha)
++def e13_verdict(prim: dict, alpha: float = config.SIGNIFICANCE_ALPHA) -> dict:
++    """H1 (negative correlation) is supported only if the one-sided p <= alpha and rho < 0."""
++    ok = bool(np.isfinite(prim["p_one_sided_less"]) and prim["rho"] < 0 and prim["p_one_sided_less"] <= alpha)
+     return {"supported": ok, "sentence": ("H1 supported: a negative correlation between the Daily Stress Inventory score and sleep "
+-                                          "efficiency (one-sided p < 0.05)." if ok else
++                                          "efficiency (one-sided p <= 0.05)." if ok else
+                                           "H1 not supported: the Daily Stress Inventory score and sleep efficiency do not show a "
+-                                          "significant negative correlation (one-sided p >= 0.05 or rho >= 0).")}
++                                          "significant negative correlation (one-sided p > 0.05 or rho >= 0).")}
+diff --git a/stress2sleep/app/mmash_report.py b/stress2sleep/app/mmash_report.py
+index b312309..6cf3d68 100644
+--- a/stress2sleep/app/mmash_report.py
++++ b/stress2sleep/app/mmash_report.py
+@@ -46,7 +46,7 @@ def e13_summary(res: dict, path: str = "") -> str:
+         "# E13: MMASH sanity check", "", f"**{LABEL}.**", "",
+         "## Question and rule (from NEXT_STEPS.md)", "",
+         "**H1:** across participants, a higher Daily Stress Inventory score goes with lower actigraphic sleep efficiency (negative "
+-        "Spearman correlation). **H1 is supported only if the one-sided p < 0.05 with rho < 0.** Secondary (Holm over 4, not in the "
++        "Spearman correlation). **H1 is supported only if the one-sided p <= 0.05 with rho < 0.** Secondary (Holm over 4, not in the "
+         "verdict): STAI state and trait anxiety, before-sleep cortisol, daytime HRV (median 5-minute RMSSD before bedtime).", "",
+         "## Verdict (H1)", "", f"**{v}**", "",
+         "## Data", "",
+diff --git a/stress2sleep/app/modeling.py b/stress2sleep/app/modeling.py
+index ab291fe..a7d9edf 100644
+--- a/stress2sleep/app/modeling.py
++++ b/stress2sleep/app/modeling.py
+@@ -11,7 +11,7 @@ from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegresso
+ from sklearn.impute import SimpleImputer
+ from sklearn.linear_model import Ridge
+ from scipy.optimize import nnls
+-from sklearn.model_selection import GroupKFold, KFold
++from sklearn.model_selection import GroupKFold
+ from sklearn.neural_network import MLPRegressor
+ from sklearn.pipeline import make_pipeline
+ from sklearn.preprocessing import StandardScaler
+@@ -283,7 +283,16 @@ class S2SModel:
+             return w / w.mean()  # mean 1, so regularisation strength matches the unweighted fit
+         return None
+ 
+-    def _fit_core(self, df: pd.DataFrame):
++    def _fit_core(self, df: pd.DataFrame, augment_fn=None, train_only_extra: bool = False):
++        if augment_fn is not None and (self.kind != "ensemble" or train_only_extra):
++            extra = augment_fn(df)
++            if set(extra["participant_id"]) & set(df["participant_id"]):
++                raise ValueError("augmentation participant IDs must be distinct from real participant IDs")
++            df = extra if train_only_extra else pd.concat([df, extra], ignore_index=True)
++            if self.kind == "ensemble":
++                # TSTR also learns its meta-weights on synthetic outcomes only.
++                # This core is already inside a real-subject calibration partition.
++                augment_fn, train_only_extra = None, False
+         self.train_mean = float(df["se_next"].mean())
+         self.train_stress_mean = float(df["stress"].mean())
+         within = df["stress"] - df.groupby("participant_id")["stress"].transform("mean")
+@@ -292,7 +301,7 @@ class S2SModel:
+         if self.kind in BASELINE_KINDS:
+             return self
+         if self.kind == "ensemble":
+-            return self._fit_ensemble(df)
++            return self._fit_ensemble(df, augment_fn, train_only_extra)
+         y = df["se_next"].to_numpy() - self._anchor(df)
+         self.estimator = _make_estimator(self.kind, self.features, self.seed)
+         w = self._sample_weights(df)
+@@ -306,59 +315,62 @@ class S2SModel:
+                 self.weight_notes.append(note)
+         return self
+ 
+-    def _fit_ensemble(self, df: pd.DataFrame):
++    def _fit_ensemble(self, df: pd.DataFrame, augment_fn=None, train_only_extra: bool = False):
+         """Stacking inside one outer training fold: inner GroupKFold out-of-fold predictions of the five
+         members -> non-negative weights (NNLS, normalised to sum 1) -> refit members on the whole fold."""
+         groups = df["participant_id"].to_numpy()
+         n_groups = len(np.unique(groups))
+-        if n_groups >= 2:
+-            splitter, kw = GroupKFold(n_splits=min(5, n_groups)), {"groups": groups}
+-        else:
+-            splitter, kw = KFold(n_splits=5, shuffle=True, random_state=self.seed), {}
++        if n_groups < 2:
++            raise ValueError("ensemble stacking needs at least 2 participants; row-level fallback is not allowed")
++        splitter, kw = GroupKFold(n_splits=min(5, n_groups)), {"groups": groups}
+         y = df["se_next"].to_numpy(dtype=float)
+         oof = np.full((len(df), len(ENSEMBLE_MEMBERS)), np.nan)
+         for tr, te in splitter.split(df, **kw):
+             for j, kind in enumerate(ENSEMBLE_MEMBERS):
+-                m = self._spawn(kind)._fit_core(df.iloc[tr])
++                m = self._spawn(kind)._fit_core(df.iloc[tr], augment_fn, train_only_extra)
+                 oof[te, j] = m.predict(df.iloc[te])
+         w, _ = nnls(oof, y)
+         w = w / w.sum() if w.sum() > 0 else np.full(len(ENSEMBLE_MEMBERS), 1.0 / len(ENSEMBLE_MEMBERS))
+         self.ensemble_weights = {k: float(v) for k, v in zip(ENSEMBLE_MEMBERS, w)}
+-        self.members = {k: self._spawn(k)._fit_core(df) for k in ENSEMBLE_MEMBERS}
++        self.members = {k: self._spawn(k)._fit_core(df, augment_fn, train_only_extra) for k in ENSEMBLE_MEMBERS}
+         self._oof = oof
+         for m in self.members.values():
+             self.weight_notes += m.weight_notes
+         return self
+ 
+-    def fit(self, df: pd.DataFrame, calibrate: bool = True) -> "S2SModel":
+-        self._fit_core(df)
++    def fit(self, df: pd.DataFrame, calibrate: bool = True, *, augment_fn=None,
++            train_only_extra: bool = False) -> "S2SModel":
++        if train_only_extra and augment_fn is None:
++            raise ValueError("train_only_extra requires an augmentation function")
++        if calibrate and df["participant_id"].nunique() < 3:
++            raise ValueError("participant-held-out calibration needs at least 3 participants; row-level fallback is not allowed")
+         if calibrate:
+-            self._calibrate(df)
++            self._calibrate(df, augment_fn, train_only_extra)
++        # The deployment fit happens last; its full-training augmentation is
++        # never available to any calibration or stacking validation partition.
++        self._fit_core(df, augment_fn, train_only_extra)
+         return self
+ 
+-    def _calibrate(self, df: pd.DataFrame):
+-        """Cross-conformal: out-of-fold residuals over held-out participants."""
+-        if self.kind == "ensemble" and self._oof is not None:
+-            # Reuse the inner out-of-fold member predictions (already held-out by participant) instead
+-            # of refitting the whole stack five more times. The weights were fitted on these same
+-            # predictions (5 parameters), so the residuals are very slightly optimistic.
+-            w = np.array([self.ensemble_weights[k] for k in ENSEMBLE_MEMBERS])
+-            res = df["se_next"].to_numpy() - np.clip(self._oof @ w, 0.0, 100.0)
+-        else:
+-            groups = df["participant_id"].to_numpy()
+-            n_groups = len(np.unique(groups))
+-            if n_groups >= 3:
+-                splitter, kw = GroupKFold(n_splits=min(5, n_groups)), {"groups": groups}
+-            else:
+-                splitter, kw = KFold(n_splits=5, shuffle=True, random_state=self.seed), {}
+-            res = np.full(len(df), np.nan)
+-            for tr, te in splitter.split(df, **kw):
+-                m = self._spawn()._fit_core(df.iloc[tr])
+-                res[te] = df["se_next"].to_numpy()[te] - m.predict(df.iloc[te])
++    def _calibrate(self, df: pd.DataFrame, augment_fn=None, train_only_extra: bool = False):
++        """Cross-fit the ENTIRE estimator, including stacking weights, on real participants.
++
++        Synthetic calibration is repeated within each training partition. Residuals
++        are evaluated only on real held-out participants, never on generated rows.
++        These empirical intervals do not imply exchangeability of dependent nights.
++        """
++        groups = df["participant_id"].to_numpy()
++        n_groups = len(np.unique(groups))
++        if n_groups < 3:
++            raise ValueError("participant-held-out calibration needs at least 3 participants; row-level fallback is not allowed")
++        splitter = GroupKFold(n_splits=min(5, n_groups))
++        res = np.full(len(df), np.nan)
++        for tr, te in splitter.split(df, groups=groups):
++            m = self._spawn()._fit_core(df.iloc[tr], augment_fn, train_only_extra)
++            res[te] = df["se_next"].to_numpy()[te] - m.predict(df.iloc[te])
+         self.cal_residuals = res[~np.isnan(res)]
+         n = len(self.cal_residuals)
+         level = min(1.0, np.ceil((n + 1) * (1 - config.CONFORMAL_ALPHA)) / max(n, 1))
+-        self.conformal_q = float(np.quantile(np.abs(self.cal_residuals), level)) if n else float("nan")
++        self.conformal_q = float(np.quantile(np.abs(self.cal_residuals), level, method="higher")) if n else float("nan")
+ 
+     # -------------------------------------------------------------- predict
+     def predict(self, df: pd.DataFrame) -> np.ndarray:
+@@ -425,3 +437,70 @@ class S2SModel:
+             "conformal_q90": None if np.isnan(self.conformal_q) else round(self.conformal_q, 3),
+             "n_calibration_residuals": int(len(self.cal_residuals)),
+         }
++
++
++class BenchmarkRandomForestRegressor(RandomForestRegressor):
++    """Stock RF trees/seeds without repeated generic clone/get_params overhead.
++
++    This factory is specific to RF's ordinary DecisionTreeRegressor prototype.
++    It forwards the exact estimator_params and consumes the same one random
++    seed per tree as sklearn's factory. Exact tree-array/prediction equivalence
++    is regression-tested against the pinned sklearn implementation. No split,
++    bootstrap, weighting or prediction algorithm is replaced.
++    """
++    def _make_estimator(self, append=True, random_state=None):
++        from sklearn.tree import DecisionTreeRegressor
++        from sklearn.utils import check_random_state
++        params={p:getattr(self,p) for p in self.estimator_params}
++        if random_state is not None:
++            params['random_state']=check_random_state(random_state).randint(np.iinfo(np.int32).max)
++        estimator=DecisionTreeRegressor(**params)
++        if append:
++            self.estimators_.append(estimator)
++        return estimator
++
++
++@dataclass
++class MultimodalModel:
++    """Separate benchmark point forecasters, anchored on personal sleep history.
++
++    Ensemble is the a-priori 50/50 mean of Ridge and RF. No weights or
++    hyperparameters are selected on outer test participants. Forecasts are
++    unbounded regression outputs (as in LifeSnaps E14), enabling exact additive
++    explanations of the estimator AND its personal-history offset.
++    """
++    feature_set: str
++    seed: int = config.RANDOM_STATE
++    trees: int = config.MULTIMODAL_RF_TREES
++    depth: int = config.MULTIMODAL_RF_DEPTH
++
++    def fit(self, train: pd.DataFrame):
++        from app.features import MULTIMODAL_FEATURE_SETS
++        self.features = list(MULTIMODAL_FEATURE_SETS[self.feature_set])
++        self.train_ids = frozenset(train.participant_id)
++        self.train_mean = float(train.y.mean())
++        self.imputer = SimpleImputer(strategy='median', add_indicator=True, keep_empty_features=True)
++        self.scaler = StandardScaler()
++        design = self.design(train)
++        X = self.imputer.fit_transform(design)
++        scaled = self.scaler.fit_transform(X)
++        residual = train.y.to_numpy(float)-self.anchor(train)
++        self.ridge = Ridge(alpha=1.).fit(scaled, residual)
++        self.forest = BenchmarkRandomForestRegressor(n_estimators=self.trees, max_depth=self.depth,
++                                            min_samples_leaf=20, max_features='sqrt',
++                                            max_samples=min(1024,len(train)),
++                                            random_state=self.seed, n_jobs=1).fit(X, residual)
++        return self
++
++    def anchor(self, frame):
++        return frame.se_baseline.fillna(self.train_mean).to_numpy(float)
++
++    def design(self, frame):
++        return frame[self.features].assign(se_baseline=self.anchor(frame))
++
++    def predict_all(self, frame):
++        X = self.imputer.transform(self.design(frame))
++        anchor = self.anchor(frame)
++        ridge = anchor+self.ridge.predict(self.scaler.transform(X))
++        forest = anchor+self.forest.predict(X)
++        return {'ridge': ridge, 'random_forest': forest, 'ensemble': .5*(ridge+forest)}
+diff --git a/stress2sleep/app/person_sensitivity.py b/stress2sleep/app/person_sensitivity.py
+index b6e42e5..2a38294 100644
+--- a/stress2sleep/app/person_sensitivity.py
++++ b/stress2sleep/app/person_sensitivity.py
+@@ -12,11 +12,12 @@ import warnings
+ import numpy as np
+ import pandas as pd
+ 
++from app import config
+ from app.followups import EXPLORATORY_LABEL, build_direction_frame
+ 
+ SEED = 20240601
+ LOW_VARIATION_SD = 0.5          # stress levels; descriptive flag, chosen before looking at the slopes
+-ALPHA = 0.05
++ALPHA = config.SIGNIFICANCE_ALPHA
+ Z_POWER80 = 2.8                  # (1.96 + 0.84): minimum detectable effect = 2.8 standard errors
+ 
+ 
+@@ -157,8 +158,8 @@ def run_person_sensitivity(daily: pd.DataFrame, n_perm: int = 10000, seed: int =
+     t["q_bh_adequate_only"] = np.nan
+     if adequate.sum() > 0:
+         t.loc[adequate, "q_bh_adequate_only"] = bh_adjust(t.loc[adequate, "p_shuffle"])
+-    t["significant"] = t["q_bh"] < ALPHA
+-    t["significant_circular"] = t["q_bh_circular"] < ALPHA
++    t["significant"] = t["q_bh"] <= ALPHA
++    t["significant_circular"] = t["q_bh_circular"] <= ALPHA
+     t["direction"] = np.where(t["slope"].isna(), "n/a", np.where(t["slope"] < 0, "negative (more stress, lower SE)",
+                                                                   "positive (more stress, higher SE)"))
+     data = fr.dropna(subset=["stress", "se_next"])
+@@ -214,7 +215,7 @@ def e8_summary(res: dict, e6_slopes: pd.DataFrame | None = None, source: str = "
+     low = t[t["low_variation"]]
+     sig, sigc = t[t["significant"]], t[t["significant_circular"]]
+     neg, pos = int((t["slope"] < 0).sum()), int((t["slope"] > 0).sum())
+-    nominal = int((t["p_shuffle"] < ALPHA).sum())
++    nominal = int((t["p_shuffle"] <= ALPHA).sum())
+     het = heterogeneity(t)
+     top = t.sort_values("stress_sd")
+     var_tbl = top[["participant_id", "n_days", "stress_mean", "stress_sd", "stress_n_levels", "stress_modal_share",
+@@ -262,7 +263,7 @@ def e8_summary(res: dict, e6_slopes: pd.DataFrame | None = None, source: str = "
+         f"- **Significant after BH (shuffle test): {len(sig)} of {n}**"
+         + (f" ({', '.join(sig['participant_id'])}; " + ", ".join(
+             f"{r.participant_id}: {r.slope:+.2f}" for r in sig.itertuples()) + ")" if len(sig) else "") + ". "
+-        f"Nominal p < 0.05 before correction: {nominal} of {n} (about {ALPHA * n:.1f} expected by chance alone).",
++        f"Nominal p <= 0.05 before correction: {nominal} of {n} (about {ALPHA * n:.1f} expected by chance alone).",
+         f"- **Significant after BH (circular-shift test): {len(sigc)} of {n}**"
+         + (f" ({', '.join(sigc['participant_id'])})" if len(sigc) else "") + ".",
+         f"- **Direction:** {neg} negative slopes and {pos} positive slopes out of {neg + pos} "
+@@ -272,7 +273,7 @@ def e8_summary(res: dict, e6_slopes: pd.DataFrame | None = None, source: str = "
+     adq = t[~t["low_variation"]]
+     if len(adq) and len(low):
+         lines.append(f"- **Sensitivity: BH among the {len(adq)} participants with adequate stress variation only:** "
+-                     f"{int((adq['q_bh_adequate_only'] < ALPHA).sum())} significant.")
++                     f"{int((adq['q_bh_adequate_only'] <= ALPHA).sum())} significant.")
+     lines += ["", "## Comparison with the mixed model's random slopes", ""]
+     if mm["structure"] is None:
+         lines.append("The descriptive mixed model did not converge on these data, so no comparison is available.")
+diff --git a/stress2sleep/app/pipeline.py b/stress2sleep/app/pipeline.py
+index 6eeb4a6..b1ff318 100644
+--- a/stress2sleep/app/pipeline.py
++++ b/stress2sleep/app/pipeline.py
+@@ -75,9 +75,8 @@ def train_and_report(daily: pd.DataFrame, kind: str, feature_set: str, evaluate:
+         report["baselines_participant_held_out"] = {
+             b: participant_cv(feats, {"kind": b})["metrics"] for b in ("personal_baseline", "last_night")
+         }
+-        report["temporal_split"] = temporal_split(feats, kwargs)["metrics"]
+-    train = feats if augment is None else pd.concat([feats, augment(feats)], ignore_index=True)
+-    model = S2SModel(**kwargs).fit(train)
++        report["temporal_split"] = temporal_split(feats, kwargs, augment_fn=augment)["metrics"]
++    model = S2SModel(**kwargs).fit(feats, augment_fn=augment)
+     report["model"] = model.summary()
+     if kind == "ensemble":
+         report["ensemble_weights"] = dict(model.ensemble_weights)  # weights of the final model fitted on all data
+diff --git a/stress2sleep/app/refit_bootstrap.py b/stress2sleep/app/refit_bootstrap.py
+index 64bf87e..c077ebe 100644
+--- a/stress2sleep/app/refit_bootstrap.py
++++ b/stress2sleep/app/refit_bootstrap.py
+@@ -1,4 +1,4 @@
+-"""POST-HOC robustness check (not pre-specified): participant-cluster bootstrap that REFITS the model on every resample.
++"""Participant-cluster refit bootstrap, now the primary E12/E14 uncertainty procedure.
+ 
+ The pre-specified E12 / E14 TOST intervals resample participants but keep the out-of-fold models fixed, so they understate the uncertainty.
+ Here, for every resample: participants are drawn with replacement; leave-one-participant-out is re-run on the resample, with every copy of a drawn
+@@ -29,6 +29,8 @@ def pooled_effect_original(units: dict, fit_effect: Callable) -> float:
+         e = np.asarray(fit_effect(train, test), float)
+         num += np.nansum(e)
+         den += np.sum(~np.isnan(e))
++    if den == 0:
++        raise ValueError("no finite effect rows are available for the original estimate")
+     return float(num / den)
+ 
+ 
+@@ -42,6 +44,8 @@ def one_resample(units: dict, fit_effect: Callable, seed: int, record: list | No
+     ids = list(units)
+     drawn = rng.choice(len(ids), size=len(ids), replace=True)
+     copies = Counter(ids[i] for i in drawn)
++    if len(copies) < 2:
++        return float("nan")  # no training participant remains; excluded explicitly by summarise
+     num = den = 0.0
+     for k, m_k in copies.items():
+         train = pd.concat([units[j] for j, m in copies.items() if j != k for _ in range(m)], ignore_index=True)
+@@ -52,7 +56,7 @@ def one_resample(units: dict, fit_effect: Callable, seed: int, record: list | No
+         e = np.asarray(fit_effect(train, test), float)
+         num += m_k * np.nansum(e)
+         den += m_k * np.sum(~np.isnan(e))
+-    return float(num / den)
++    return float(num / den) if den else float("nan")
+ 
+ 
+ def refit_bootstrap(units: dict, fit_effect: Callable, n_boot: int = N_BOOT, seed: int = SEED, n_jobs: int = 1) -> np.ndarray:
+@@ -64,25 +68,63 @@ def refit_bootstrap(units: dict, fit_effect: Callable, n_boot: int = N_BOOT, see
+ 
+ 
+ def summarise(boot: np.ndarray, estimate: float, bound: float, alpha: float = 0.05) -> dict:
+-    """90% percentile CI, whether it lies inside (-bound, +bound) and the TOST-style one-sided bootstrap p-values."""
++    """Percentile interval and approximate equivalence check, not exact TOST p-values.
++
++    Tail fractions describe this fitted bootstrap distribution, not null-calibrated
++    test p-values.
++    Equivalence is determined by strict containment of the interval in the bounds.
++    """
++    boot = np.asarray(boot, float)
++    n_invalid = int((~np.isfinite(boot)).sum())
++    boot = boot[np.isfinite(boot)]
++    if not len(boot) or bound <= 0 or not 0 < alpha < 0.5:
++        raise ValueError("need finite bootstrap effects, a positive bound, and 0 < alpha < 0.5")
+     lo, hi = float(np.percentile(boot, 100 * alpha)), float(np.percentile(boot, 100 * (1 - alpha)))
+     b = len(boot)
+     p_lower, p_upper = (1 + int(np.sum(boot <= -bound))) / (b + 1), (1 + int(np.sum(boot >= bound))) / (b + 1)
+     return {"estimate": float(estimate), "boot_mean": float(boot.mean()), "boot_sd": float(boot.std()), "ci90_lo": lo, "ci90_hi": hi,
+-            "bound": float(bound), "inside_bounds": bool(lo > -bound and hi < bound), "p_lower": p_lower, "p_upper": p_upper,
+-            "p_tost": max(p_lower, p_upper), "n_boot": int(b)}
++            "bound": float(bound), "inside_bounds": bool(lo > -bound and hi < bound),
++            "n_boot": int(b), "n_boot_invalid": n_invalid,
++            "tail_fraction_lower": p_lower, "tail_fraction_upper": p_upper, "tail_fraction_max": max(p_lower, p_upper),
++            "equivalent": bool(lo > -bound and hi < bound), "interval_method": "refit_participant_bootstrap",
++            "equivalence_method": "approximate_percentile_bootstrap_check"}
++
++
++def equivalence_report_lines(result: dict, unit: str) -> list[str]:
++    """Render only current refit intervals as primary; never substitute stale saved intervals."""
++    if result.get("interval_method") != "refit_participant_bootstrap":
++        raise ValueError("primary equivalence reporting requires a freshly computed refit-bootstrap interval")
++    r = result
++    lines = ["### Approximate bootstrap equivalence check (TOST-style; not exact TOST p-values)", "",
++             f"Primary uncertainty: participant-cluster **refit bootstrap 90% CI**, {r['n_boot']} valid resamples. "
++             "Every resample re-runs leave-one-participant-out fitting; all copies of each participant are held out together.", "",
++             f"Estimate {r['estimate']:+.3f} {unit}; **90% CI {r['ci90_lo']:+.3f} to {r['ci90_hi']:+.3f}**; "
++             f"equivalence bounds +-{r['bound']:.2f}.", "",
++             "For E12/E14 these are simulation-derived detectability bounds, not smallest scientifically or clinically meaningful effects.", "",
++             ("Approximate bootstrap equivalence is concluded: the 90% interval lies strictly inside the bounds."
++              if r['equivalent'] else "Approximate bootstrap equivalence is NOT shown: the 90% interval is not strictly inside the bounds."), "",
++             f"Bootstrap tail fractions: lower {r['tail_fraction_lower']:.4g}, upper {r['tail_fraction_upper']:.4g}. "
++             "These describe the bootstrap distribution and are not null-calibrated test p-values.", ""]
++    if "fixed_model_ci90_lo" in r:
++        lines += [f"Secondary diagnostic only — fixed-model bootstrap 90% CI: {r['fixed_model_ci90_lo']:+.3f} "
++                  f"to {r['fixed_model_ci90_hi']:+.3f}. This omits fitting uncertainty and is not used for the conclusion.", ""]
++    if r.get("n_boot_invalid", 0):
++        lines += [f"Excluded {r['n_boot_invalid']} undefined resamples (for example, only one distinct participant drawn).", ""]
++    return lines
+ 
+ 
+ # ------------------------------------------------------------------------------------------------ the two effects (top level: picklable)
+ def fit_effect_e12(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
+     """E12 / E5 quantity for one fold: ridge (stress_baseline) fitted on ``train``; predicted SE gain if today's stress were one level lower,
+     NaN for nights with stress < 2."""
+-    from app.evaluation import gain_if_stress_minus1
+-    from app.modeling import S2SModel
+-    m = S2SModel(kind="ridge").fit(train, calibrate=False)
+-    return np.asarray(gain_if_stress_minus1(m, test), float)
++    from app.ridge_effects import pmdata_gains
++    combined = pd.concat([train, test], ignore_index=True)
++    split = [(np.arange(len(train)), np.arange(len(train), len(combined)))]
++    return pmdata_gains(combined, split)[len(train):]
+ 
+ 
+ def fit_effect_e14(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
+-    from app.lifesnaps import fold_effect
+-    return fold_effect(train, test)
++    from app.ridge_effects import lifesnaps_effects
++    combined = pd.concat([train, test], ignore_index=True)
++    split = [(np.arange(len(train)), np.arange(len(train), len(combined)))]
++    return lifesnaps_effects(combined, split)[len(train):]
+diff --git a/stress2sleep/app/shap_stability.py b/stress2sleep/app/shap_stability.py
+index 9dba9cd..970436d 100644
+--- a/stress2sleep/app/shap_stability.py
++++ b/stress2sleep/app/shap_stability.py
+@@ -96,7 +96,18 @@ def kendalls_w(scores: np.ndarray) -> dict:
+     denom = m ** 2 * (n ** 3 - n) - m * t
+     w = 12 * s / denom if denom > 0 else float("nan")
+     chi2 = m * (n - 1) * w
+-    return {"W": float(w), "chi2": float(chi2), "df": int(n - 1), "p_value": float(stats.chi2.sf(chi2, n - 1)), "n_folds": int(m), "n_features": int(n)}
++    raw_p = float(stats.chi2.sf(chi2, n - 1))
++    p = max(raw_p, np.nextafter(0.0, 1.0)) if np.isfinite(raw_p) else raw_p
++    return {"W": float(w), "chi2": float(chi2), "df": int(n - 1), "p_value": p,
++            "p_value_underflow": bool(raw_p == 0), "n_folds": int(m), "n_features": int(n),
++            "p_value_note": "Approximate independent-rater reference; overlapping CV fits are dependent, so interpret W descriptively."}
++
++
++def kendall_export_table(table: pd.DataFrame) -> pd.DataFrame:
++    """Preserve small reference p-values in scientific notation instead of rounding to zero."""
++    out = table.round(6)
++    out["p_value"] = table["p_value"].map(lambda p: f"{max(p, np.nextafter(0.0, 1.0)):.8e}" if np.isfinite(p) else "nan")
++    return out
+ 
+ 
+ def top_k_counts(scores: pd.DataFrame, k: int = 3) -> pd.Series:
+diff --git a/stress2sleep/app/timing_audit.py b/stress2sleep/app/timing_audit.py
+index 8e8463e..133a540 100644
+--- a/stress2sleep/app/timing_audit.py
++++ b/stress2sleep/app/timing_audit.py
+@@ -7,7 +7,7 @@ E11 predicts the SAME night from wellness inputs reported on different days:
+ B and C use information that arrives after the night: they are AUDIT models to measure how much timing matters and must
+ never be used to forecast. All three are scored on identical rows (nights for which every input set exists).
+ 
+-E12 is a TOST equivalence test of the ridge stress effect (the E5 estimate) with a participant-cluster bootstrap.
++E12 now uses participant-cluster refit-bootstrap uncertainty and an approximate equivalence check.
+ """
+ from __future__ import annotations
+ 
+@@ -20,7 +20,7 @@ from sklearn.metrics import r2_score
+ from sklearn.pipeline import make_pipeline
+ from sklearn.preprocessing import StandardScaler
+ 
+-from app import comparison
++from app import comparison, config
+ from app.evaluation import participant_splits
+ 
+ ITEMS = ["fatigue", "mood", "readiness", "soreness", "stress"]   # sleep_quality and sleep_duration_h are never used
+@@ -181,14 +181,14 @@ def run_timing_audit(daily: pd.DataFrame, n_boot: int = N_BOOT, n_repeats: int =
+             "oof": oof, "verdict": verdict}
+ 
+ 
+-def h1_verdict(tests: pd.DataFrame, alpha: float = 0.05) -> dict:
+-    """H1 supported only if at least one primary comparison (ridge, B vs A or C vs A) has Holm p < alpha and the later
++def h1_verdict(tests: pd.DataFrame, alpha: float = config.SIGNIFICANCE_ALPHA) -> dict:
++    """H1 supported only if at least one primary comparison (ridge, B vs A or C vs A) has Holm p <= alpha and the later
+     alignment has the lower mean per-participant MAE."""
+     prim = tests[tests["family"] == "primary"]
+-    hit = prim[(prim["p_holm"] < alpha) & (prim["mean_mae_diff"] < 0)]
+-    worse = prim[(prim["p_holm"] < alpha) & (prim["mean_mae_diff"] > 0)]
++    hit = prim[(prim["p_holm"] <= alpha) & (prim["mean_mae_diff"] < 0)]
++    worse = prim[(prim["p_holm"] <= alpha) & (prim["mean_mae_diff"] > 0)]
+     if len(hit):
+-        sentence = "H1 supported: " + ", ".join(hit["comparison"]) + " (lower MAE than the strict alignment, Holm p < 0.05)."
++        sentence = "H1 supported: " + ", ".join(hit["comparison"]) + " (lower MAE than the strict alignment, Holm p <= 0.05)."
+     elif len(worse):
+         sentence = ("H1 not supported; the later alignment is significantly WORSE for " + ", ".join(worse["comparison"]) + ".")
+     else:
+@@ -209,23 +209,17 @@ def cluster_bootstrap_mean(values: np.ndarray, groups: np.ndarray, n_boot: int =
+     return s[idx].sum(axis=1) / np.maximum(n[idx].sum(axis=1), 1.0)
+ 
+ 
+-def tost_from_bootstrap(boot: np.ndarray, estimate: float, bound: float = 0.5, alpha: float = 0.05) -> dict:
+-    """Two one-sided tests against +-``bound`` from a bootstrap distribution: p_lower tests H0 effect <= -bound,
+-    p_upper tests H0 effect >= +bound ((1 + count) / (B + 1)); equivalence if both p < alpha, i.e. the (1 - 2 alpha) CI
+-    lies inside (-bound, +bound)."""
+-    b = len(boot)
+-    p_lower = (1 + int(np.sum(boot <= -bound))) / (b + 1)
+-    p_upper = (1 + int(np.sum(boot >= bound))) / (b + 1)
+-    lo, hi = float(np.percentile(boot, 100 * alpha)), float(np.percentile(boot, 100 * (1 - alpha)))
+-    p = max(p_lower, p_upper)
+-    return {"estimate": float(estimate), "ci90_lo": lo, "ci90_hi": hi, "bound": bound, "p_lower": p_lower,
+-            "p_upper": p_upper, "p_tost": p, "equivalent": bool(p < alpha), "boot_sd": float(np.std(boot)),
+-            "n_boot": b}
++def tost_from_bootstrap(boot: np.ndarray, estimate: float, bound: float = 0.5, alpha: float = config.SIGNIFICANCE_ALPHA) -> dict:
++    """Legacy name for a fixed-model bootstrap diagnostic, not exact TOST p-values."""
++    from app.refit_bootstrap import summarise
++    res = summarise(boot, estimate, bound, alpha)
++    res["interval_method"] = "fixed_model_diagnostic"
++    return res
+ 
+ 
+ def run_equivalence(real: pd.DataFrame, bound: float = 0.5, n_boot: int = N_BOOT, seed: int = SEED) -> dict:
+     """E12: the E5 estimate (ridge, stress_baseline, leave-one-participant-out, mean predicted SE gain if today's stress
+-    were one level lower over nights with stress >= 2) with a participant-cluster bootstrap and TOST at +-bound."""
++    were one level lower over nights with stress >= 2) with a participant-cluster refit bootstrap and approximate equivalence check at +-bound."""
+     from app.evaluation import participant_cv
+     cv = participant_cv(real, {"kind": "ridge"}, calibrate=False)
+     gain = np.asarray(cv["gain"], float)
+@@ -233,8 +227,11 @@ def run_equivalence(real: pd.DataFrame, bound: float = 0.5, n_boot: int = N_BOOT
+     valid = (stress >= 2) & ~np.isnan(gain)
+     vals = np.where(valid, gain, np.nan)
+     est = float(np.nanmean(vals))
+-    boot = cluster_bootstrap_mean(vals, real["participant_id"].to_numpy(), n_boot, seed)
+-    res = tost_from_bootstrap(boot, est, bound)
++    from app import refit_bootstrap as RB
++    fixed = tost_from_bootstrap(cluster_bootstrap_mean(vals, real["participant_id"].to_numpy(), n_boot, seed), est, bound)
++    boot = RB.refit_bootstrap(RB.split_units(real), RB.fit_effect_e12, n_boot, seed, config.REFIT_N_JOBS)
++    res = RB.summarise(boot, est, bound)
++    res.update(fixed_model_ci90_lo=fixed["ci90_lo"], fixed_model_ci90_hi=fixed["ci90_hi"])
+     res.update({"n_nights": int(valid.sum()), "n_participants": int(real.loc[valid, "participant_id"].nunique()),
+                 "e5_estimate_metric": float(cv["metrics"]["est_gain_minus1"])})
+     return res
+diff --git a/stress2sleep/app/timing_report.py b/stress2sleep/app/timing_report.py
+index 2629c7b..c698192 100644
+--- a/stress2sleep/app/timing_report.py
++++ b/stress2sleep/app/timing_report.py
+@@ -54,7 +54,7 @@ def e11_summary(res: dict, source: str = "pmdata") -> str:
+         "## Hypothesis and rule (from NEXT_STEPS.md)", "",
+         "**H1.** Wellness inputs reported the morning AFTER a night make that night look more predictable than inputs reported "
+         "the day BEFORE it. **Primary test:** ridge, paired Wilcoxon over participants of the per-participant MAE, B vs A and "
+-        "C vs A, Holm-adjusted over these two. H1 is supported only if at least one has Holm p < 0.05 and the later alignment "
++        "C vs A, Holm-adjusted over these two. H1 is supported only if at least one has Holm p <= 0.05 and the later alignment "
+         "has the lower mean per-participant MAE.", "",
+         "## Verdict (H1)", "", f"**{v['sentence']}**", "",
+         "## Design", "",
+@@ -100,32 +100,15 @@ def e11_summary(res: dict, source: str = "pmdata") -> str:
+ 
+ 
+ def e12_summary(r: dict, e5_observed: float | None = None, source: str = "pmdata") -> str:
+-    concl = (f"**Equivalence within +-{r['bound']:g} SE points per stress level is concluded**: both one-sided p-values are below 0.05 "
+-             "and the 90% CI lies inside the bounds." if r["equivalent"] else
+-             f"**Equivalence within +-{r['bound']:g} is NOT shown** (TOST p = {r['p_tost']:.4f} >= 0.05; the 90% CI is not inside "
+-             "the bounds). This is not evidence that an effect exists, only that the data cannot exclude effects of that size.")
+-    lines = [
+-        f"# E12: equivalence test of the ridge stress effect ({source})", "", f"**{LABEL}.**", "",
+-        "## Question and rule (from NEXT_STEPS.md)", "",
+-        "Can the ridge stress effect under strict alignment (today's stress -> tonight's SE) be shown to be negligible? "
+-        f"Estimate: the E5 quantity, the out-of-fold ridge prediction of the SE gain if today's stress were one level lower, "
+-        f"averaged over nights with stress >= 2. Bounds +-{r['bound']:g} SE points per stress level (the smallest effect E10 "
+-        "detects with 80% power). Participant-cluster bootstrap (2,000 resamples of whole participants), 90% percentile CI, "
+-        "two one-sided bootstrap p-values, TOST p = the larger one.", "",
+-        "## Result", "",
+-        _md(pd.DataFrame([{"estimate": r["estimate"], "90% CI lo": r["ci90_lo"], "90% CI hi": r["ci90_hi"],
+-                           "lower bound": -r["bound"], "upper bound": r["bound"], "p lower (H0: effect <= -bound)": r["p_lower"],
+-                           "p upper (H0: effect >= +bound)": r["p_upper"], "TOST p": r["p_tost"]}]),
+-            {"p lower (H0: effect <= -bound)": "{:.4f}", "p upper (H0: effect >= +bound)": "{:.4f}", "TOST p": "{:.4f}",
+-             "lower bound": "{:+.2f}", "upper bound": "{:+.2f}"}), "",
+-        concl, "",
+-        f"Based on {r['n_nights']} nights with stress >= 2 from {r['n_participants']} participants. Bootstrap SD of the estimate "
+-        f"{r['boot_sd']:.3f}." + (f" The point estimate is the same quantity as the E5 ridge estimate ({e5_observed:.3f} in "
+-                                  "`E5_permutation_test.csv`)." if e5_observed is not None else ""), "",
+-        "## Limitations", "",
+-        "- The bootstrap resamples participants but does not refit the out-of-fold models, so the interval reflects which "
+-        "participants were evaluated, not the variability of model fitting. With 16 participants the CI is approximate.",
+-        "- The +-0.5 bound is the design sensitivity of E10 (a statement about what this study could detect), not a "
+-        "clinically established smallest effect of interest. A narrower bound could not be tested with this sample.",
+-        "- The estimate describes what the ridge model predicts for these data, not a causal effect of stress on sleep."]
++    from app.refit_bootstrap import equivalence_report_lines
++    lines = [f"# E12: equivalence check of the ridge stress effect ({source})", "",
++             "Methodological revision: refit-bootstrap uncertainty replaces the original fixed-model interval.", "",
++             "The estimate is the E5 out-of-fold predicted SE gain from one level less stress, averaged over nights with stress >= 2.", ""]
++    lines += equivalence_report_lines(r, "SE points per stress level")
++    lines += [f"Based on {r['n_nights']} valid effect nights from {r['n_participants']} participants.", ""]
++    if e5_observed is not None:
++        lines += [f"E5 estimate supplied for comparison: {e5_observed:+.3f}.", ""]
++    lines += ["## Limitations", "", "- Percentile bootstrap coverage and equivalence decisions are approximate with few participants.",
++              "- The bounds represent simulated design sensitivity, not a clinically established smallest effect of interest.",
++              "- The estimate describes the model, not a causal effect of stress on sleep."]
+     return "\n".join(lines) + "\n"
+diff --git a/stress2sleep/requirements.txt b/stress2sleep/requirements.txt
+index e63a1df..7052e62 100644
+--- a/stress2sleep/requirements.txt
++++ b/stress2sleep/requirements.txt
+@@ -1,14 +1,52 @@
+-fastapi>=0.110
+-uvicorn>=0.29
+-pydantic>=2.5
+-numpy>=1.24
+-pandas>=2.0
+-scipy>=1.10
+-scikit-learn>=1.3
+-statsmodels>=0.14
+-joblib>=1.3
+-matplotlib>=3.7
+-shap>=0.45
+-# tests
+-pytest>=7.4
+-httpx>=0.27
++# Exact environment validated with Python 3.11.9 on Windows.
++# Includes runtime, plotting, tests, and transitive dependencies.
++annotated-doc==0.0.7
++annotated-types==0.8.0
++anyio==4.16.0
++certifi==2026.11.20
++click==8.5.1
++cloudpickle==3.1.3
++colorama==0.4.6
++contourpy==1.3.3
++cycler==0.12.1
++fastapi==0.165.0
++fonttools==4.69.1
++formulaic==1.2.2
++h11==0.16.0
++httpcore==1.0.9
++httpx==0.29.0
++idna==3.20
++iniconfig==2.3.1
++interface_meta==2.0.1
++joblib==1.6.0
++kiwisolver==1.5.1
++llvmlite==0.50.0
++matplotlib==3.11.2
++narwhals==2.29.0
++numba==0.68.1
++numpy==2.4.6
++opentelemetry-api==1.45.2
++packaging==26.4
++pandas==3.1.1
++patsy==1.0.3
++pillow==13.0.0
++pluggy==1.7.0
++pydantic==2.14.4
++pydantic_core==2.50.5
++Pygments==2.21.0
++pyparsing==3.3.3
++pytest==9.2.0
++python-dateutil==4.0.0
++scikit-learn==1.9.1
++scipy==1.17.1
++shap==0.51.0
++slicer==0.0.8
++starlette==1.10.0
++statsmodels==0.15.0
++threadpoolctl==3.8.0
++tqdm==4.70.1
++typing-inspection==0.4.5
++typing_extensions==4.16.0
++tzdata==2026.6
++uvicorn==0.55.0
++wrapt==2.5.2
+diff --git a/stress2sleep/scripts/night_filter_before_after.py b/stress2sleep/scripts/night_filter_before_after.py
+index 8914e04..5582f16 100644
+--- a/stress2sleep/scripts/night_filter_before_after.py
++++ b/stress2sleep/scripts/night_filter_before_after.py
+@@ -70,9 +70,9 @@ def rows_for(d: Path, fig: Path) -> list[tuple[str, str]]:
+     add("E6 Friedman p", _grab(r"Friedman test[^\n]*?p = ([0-9]+\.[0-9]+)", s6, default="-"))
+     pw = _csv(d, "E6_pairwise_tests.csv")
+     vb = pw[pw["family"].str.contains("vs personal_baseline")]
+-    better = int(((vb["p_holm"] < 0.05) & (vb["mean_mae_diff"] < 0)).sum())
+-    worse = int(((vb["p_holm"] < 0.05) & (vb["mean_mae_diff"] > 0)).sum())
+-    add("E6 models significantly better / worse than the baseline (Holm p < 0.05)", f"{better} / {worse}")
++    better = int(((vb["p_holm"] <= 0.05) & (vb["mean_mae_diff"] < 0)).sum())
++    worse = int(((vb["p_holm"] <= 0.05) & (vb["mean_mae_diff"] > 0)).sum())
++    add("E6 models significantly better / worse than the baseline (Holm p <= 0.05)", f"{better} / {worse}")
+     # E7
+     s7 = _text(d, "E7_summary.md")
+     low = _grab(r"significantly lowered MAE \(main tier\): ([^\n]+)", s7, default="-")
+diff --git a/stress2sleep/scripts/pmdata_night_filter_log.py b/stress2sleep/scripts/pmdata_night_filter_log.py
+index 32acc19..657e695 100644
+--- a/stress2sleep/scripts/pmdata_night_filter_log.py
++++ b/stress2sleep/scripts/pmdata_night_filter_log.py
+@@ -30,8 +30,8 @@ def build_log() -> pd.DataFrame:
+         after = pmdata_loader.load_pmdata().groupby("participant_id")["se_next"].count()
+     finally:
+         config.PMDATA_NIGHT_FILTER = old_flag
+-    rep["nights_with_se_next_before"] = rep["participant_id"].map(before).astype(int)
+-    rep["nights_with_se_next_after"] = rep["participant_id"].map(after).astype(int)
++    rep["nights_with_se_next_before"] = rep["participant_id"].map(before).fillna(0).astype(int)
++    rep["nights_with_se_next_after"] = rep["participant_id"].map(after).fillna(0).astype(int)
+     rep = rep.rename(columns={"dropped_not_night": "logs_dropped_not_night"})
+     return rep
+ 
+diff --git a/stress2sleep/scripts/run_experiments.py b/stress2sleep/scripts/run_experiments.py
+index cc2327b..e21e1bf 100644
+--- a/stress2sleep/scripts/run_experiments.py
++++ b/stress2sleep/scripts/run_experiments.py
+@@ -158,7 +158,7 @@ def e4(real_by_seed: dict[int, pd.DataFrame]) -> pd.DataFrame:
+     return out.drop(columns=[c for c in out.columns if c.startswith("seed")]).reset_index()
+ 
+ 
+-def e5(data_by_condition: dict[str, dict[int, pd.DataFrame]], n_perm: int = 19) -> pd.DataFrame:
++def e5(data_by_condition: dict[str, dict[int, pd.DataFrame]], n_perm: int = config.N_PERM) -> pd.DataFrame:
+     rows = []
+     for cond, by_seed in data_by_condition.items():
+         for seed, f in by_seed.items():
+@@ -187,19 +187,12 @@ def _md_table(df: pd.DataFrame, fmt: dict | None = None) -> str:
+ 
+ 
+ def ensemble_calibration_note(cov: pd.Series, floor: float | None = None) -> str:
+-    """Limitation note for the ensemble's calibration shortcut; adds a FLAG when 90% coverage is below the floor
+-    (on average or in any single run)."""
++    """Empirical coverage diagnostic for the nested, participant-held-out stack."""
+     floor = COVERAGE_FLOOR if floor is None else floor
+-    flag = ""
+-    if cov.mean() < floor or (cov < floor).any():
+-        runs = ", ".join(f"{c:.3f}" for c in cov)
+-        flag = (f" **FLAG: ensemble 90% coverage is below {floor} (mean {cov.mean():.3f}; per run: {runs}). "
+-                "Its intervals are probably too narrow, possibly because of this shortcut.**")
+-    return ("- **Ensemble calibration shortcut.** The ensemble's conformal intervals reuse the inner "
+-            "out-of-fold member predictions instead of refitting the whole stack for calibration. The NNLS "
+-            "weights were fitted on those same predictions (5 parameters), so the calibration residuals are "
+-            "slightly optimistic and the intervals may be a little too narrow. Ensemble 90% coverage: "
+-            f"{cov.mean():.3f} (target 0.90).{flag}")
++    flag = " **FLAG: empirical coverage is below the diagnostic floor.**" if cov.mean() < floor or (cov < floor).any() else ""
++    return ("- **Nested ensemble calibration.** The entire stack, including NNLS weights, is refitted inside each "
++            "participant calibration fold. Calibration participants never enter weight fitting or synthetic calibration. "
++            f"Empirical 90% coverage: {cov.mean():.3f} (target 0.90). Dependent nights do not have an exact coverage guarantee.{flag}")
+ 
+ 
+ def e6(feats_by_seed: dict[int, pd.DataFrame], source: str = "synthetic",
+@@ -382,7 +375,7 @@ def e6(feats_by_seed: dict[int, pd.DataFrame], source: str = "synthetic",
+               "effect of stress on sleep.",
+               "- Holm correction is applied within each comparison family (vs personal baseline; vs the lowest-MAE "
+               "model). The lowest-MAE model is chosen by the table's pooled MAE, then compared by per-participant MAE.",
+-              "- 'Better' requires lower mean MAE and Holm-adjusted p < 0.05; otherwise it is called a tie and the "
++              "- 'Better' requires lower mean MAE and Holm-adjusted p <= 0.05; otherwise it is called a tie and the "
+               "simpler model is preferred (the simplicity order is a judgement call, listed above)."]
+     if source == "synthetic":
+         lines.append("- Synthetic runs pool the held-out participants of all seeds as independent units.")
+@@ -510,7 +503,7 @@ def e7(daily_by_seed: dict[int, pd.DataFrame], best_model: str, source: str = "s
+     def verdict_for(r) -> str:
+         if r["config"] == "default":
+             return "reference"
+-        if r["p_holm"] < comparison.ALPHA:
++        if r["p_holm"] <= comparison.ALPHA:
+             return "helped" if r["mae_diff_vs_default"] < 0 else "hurt"
+         return "no significant change"
+ 
+@@ -645,7 +638,10 @@ def main():
+             flush()
+         if "E6" in todo:
+             t6 = time.time()
+-            t, texts["E6_summary.md"], info = e6({0: real}, source="pmdata")
++            collected = []
++            t, texts["E6_summary.md"], info = e6({0: real}, source="pmdata", oof=collected)
++            if collected:
++                t["E6_oof_predictions"] = pd.concat(collected, ignore_index=True)
+             tables.update(t)
+             meta_e6e7["E6"] = {**info, "runtime_sec": round(time.time() - t6, 1), "data": meta["data"]}
+             flush()
+@@ -675,7 +671,10 @@ def main():
+             flush()
+         if "E6" in todo:
+             t6 = time.time()
+-            t, texts["E6_summary.md"], info = e6({s: feats_of(SCMConfig(seed=s)) for s in SEEDS}, source="synthetic")
++            collected = []
++            t, texts["E6_summary.md"], info = e6({s: feats_of(SCMConfig(seed=s)) for s in SEEDS}, source="synthetic", oof=collected)
++            if collected:
++                t["E6_oof_predictions"] = pd.concat(collected, ignore_index=True)
+             tables.update(t)
+             meta_e6e7["E6"] = {**info, "runtime_sec": round(time.time() - t6, 1), "seeds": SEEDS}
+             flush()
+diff --git a/stress2sleep/scripts/run_followups.py b/stress2sleep/scripts/run_followups.py
+index b979194..4be5c3e 100644
+--- a/stress2sleep/scripts/run_followups.py
++++ b/stress2sleep/scripts/run_followups.py
+@@ -35,7 +35,8 @@ def _meta_update(out_dir: Path, key: str, info: dict) -> None:
+ 
+ def run_e10(out_dir: Path, daily: pd.DataFrame, n_sims: int, n_perm: int, n_jobs: int) -> None:
+     t0 = time.time()
+-    res = followups.run_power_analysis(daily, n_sims=n_sims, n_perm=n_perm, n_jobs=n_jobs)
++    res = followups.run_power_analysis(daily, n_sims=n_sims, n_perm=n_perm, n_jobs=n_jobs,
++                                       checkpoint_dir=out_dir / "checkpoints/power")
+     res["power"].round(4).to_csv(out_dir / "E10_power.csv", index=False)
+     res["sims"].round(4).to_csv(out_dir / "E10_simulations.csv", index=False)
+     obs_gain = obs_p = None
+@@ -104,7 +105,7 @@ def main():
+     ap.add_argument("--summary-only", action="store_true", help="re-render E10_summary.md from saved results")
+     ap.add_argument("--only", nargs="*", default=["E10", "E9"])
+     ap.add_argument("--n-sims", type=int, default=20)
+-    ap.add_argument("--n-perm", type=int, default=19)
++    ap.add_argument("--n-perm", type=int, default=config.N_PERM)
+     ap.add_argument("--n-jobs", type=int, default=8)
+     args = ap.parse_args()
+     out_dir = config.RESULTS_DIR / "pmdata"
+diff --git a/stress2sleep/scripts/run_lifesnaps.py b/stress2sleep/scripts/run_lifesnaps.py
+index d540611..55fc531 100644
+--- a/stress2sleep/scripts/run_lifesnaps.py
++++ b/stress2sleep/scripts/run_lifesnaps.py
+@@ -1,16 +1,14 @@
+-"""E14 LifeSnaps replication (rules in NEXT_STEPS.md, section "E14 (approved)").
++"""Run LifeSnaps power and models without parsing project prose.
+ 
+-    python scripts/run_lifesnaps.py --stage power     # step 0: calibrated power simulation -> TOST bound (no model on real data)
+-    # ... write the bound into NEXT_STEPS.md ("E14 TOST bound (SE points, tension share 0 vs 1): X") ...
+-    python scripts/run_lifesnaps.py --stage models    # refuses to run unless NEXT_STEPS.md holds the bound found in step 0
+-
+-Only the copies in data/raw/lifesnaps/ are read. Writes new files under results/lifesnaps/ only.
++Default model bound: simulation-derived value from E14_power_bound.json in the
++same output directory. Override explicitly with --bound FLOAT (SE points,
++tension share 0 vs 1). This is a detectability bound, not a scientific/clinical
++smallest effect of interest. Example: --stage models --bound 0.8.
+ """
+ from __future__ import annotations
+ 
+ import argparse
+ import json
+-import re
+ import sys
+ import time
+ import warnings
+@@ -25,13 +23,18 @@ warnings.filterwarnings("ignore")
+ from app import config, lifesnaps as L, lifesnaps_power as P, lifesnaps_report as R  # noqa: E402
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-BOUND_RE = re.compile(r"E14 TOST bound \(SE points, tension share 0 vs 1\): (\d+(?:\.\d+)?)\*\*")
+-
+-
+-def read_bound_from_next_steps(path: Path | None = None) -> float | None:
+-    text = (path or ROOT / "NEXT_STEPS.md").read_text(encoding="utf-8")
+-    m = BOUND_RE.search(text)
+-    return float(m.group(1)) if m else None
++def resolve_bound(out: Path, bound: float | None = None) -> tuple[float, str]:
++    if bound is not None:
++        if not np.isfinite(bound) or bound <= 0:
++            raise ValueError("--bound must be a positive finite number")
++        return float(bound), "explicit CLI/config override; not a smallest scientifically meaningful effect"
++    path = out / "E14_power_bound.json"
++    if not path.exists():
++        raise ValueError("Run --stage power first, or specify --bound explicitly")
++    value = json.loads(path.read_text())["bound"]
++    if value is None or not np.isfinite(value) or value <= 0:
++        raise ValueError("Power simulation did not identify a finite detectability bound; extend the grid or specify --bound")
++    return float(value), "simulation-derived 80% detectability bound"
+ 
+ 
+ def load_data(root: Path):
+@@ -40,12 +43,12 @@ def load_data(root: Path):
+     return d, h, panel, L.features_from_panel(panel)
+ 
+ 
+-def stage_power(out: Path, root: Path, n_jobs: int) -> None:
++def stage_power(out: Path, root: Path, n_jobs: int, n_sims: int = P.N_SIMS, n_perm: int = P.N_PERM_POWER) -> None:
+     t0 = time.time()
+     d, h, panel, feats = load_data(root)
+     analysis = L.analysis_frame(feats, 20)
+     cal = P.calibrate(panel, analysis)
+-    res = P.run_power(cal, n_jobs=n_jobs)
++    res = P.run_power(cal, n_jobs=n_jobs, n_sims=n_sims, n_perm=n_perm, checkpoint_dir=out / "checkpoints/power")
+     res["sims"].round(5).to_csv(out / "E14_power_simulations.csv", index=False)
+     res["power"].round(4).to_csv(out / "E14_power.csv", index=False)
+     b = res["bound"]
+@@ -58,21 +61,15 @@ def stage_power(out: Path, root: Path, n_jobs: int) -> None:
+     print("BOUND =", b["bound"])
+ 
+ 
+-def stage_models(out: Path, root: Path) -> None:
+-    pj = out / "E14_power_bound.json"
+-    if not pj.exists():
+-        raise SystemExit("Run --stage power first: the TOST bound comes from the power simulation.")
+-    bound_sim = json.loads(pj.read_text())["bound"]
+-    bound_doc = read_bound_from_next_steps()
+-    if bound_sim is None or bound_doc is None or abs(bound_sim - bound_doc) > 1e-9:
+-        raise SystemExit(f"NEXT_STEPS.md must state the TOST bound found by the power simulation ({bound_sim}) before models are run "
+-                         f"(found: {bound_doc}).")
++def stage_models(out: Path, root: Path, bound: float | None = None, n_perm: int = L.N_PERM,
++                 n_boot: int = L.N_BOOT) -> None:
++    bound_doc, bound_source = resolve_bound(out, bound)
+     t0 = time.time()
+     d, h, panel, feats = load_data(root)
+     _, dedupe = L.dedupe_hourly(h)
+     steps = L.selection_steps(d, panel, feats)
+     steps.to_csv(out / "E14_selection_steps.csv", index=False)
+-    res = L.run_primary(feats, bound_doc, n_perm=L.N_PERM, n_boot=L.N_BOOT, min_nights=20)
++    res = L.run_primary(feats, bound_doc, n_perm=n_perm, n_boot=n_boot, min_nights=20)
+     # sensitivity analyses (ridge vs baseline + effect/TOST only)
+     variants = [("primary (reference)", feats, 20), ("analysis set >= 10 nights", feats, 10)]
+     variants.append(("Fitbit sleep_efficiency as outcome", L.features_from_panel(panel, outcome="fitbit"), 20))
+@@ -80,7 +77,7 @@ def stage_models(out: Path, root: Path) -> None:
+     variants.append(("same-day answers (AUDIT, after the night)", L.features_from_panel(panel, alignment="same_day"), 20))
+     rows = []
+     for label, ft, mn in variants:
+-        v = L.run_variant(ft, label, mn, bound_doc)
++        v = L.run_variant(ft, label, mn, bound_doc, n_boot=n_boot)
+         c, t = v["cmp"], v["tost"]
+         rows.append({"analysis": label, "participants": c["n_participants"], "nights": c["n_nights"],
+                      "diff vs baseline": c["mae_diff_model_minus_baseline"], "95% CI": f"{c['ci_lo']:+.3f} to {c['ci_hi']:+.3f}",
+@@ -99,7 +96,7 @@ def stage_models(out: Path, root: Path) -> None:
+     text = R.e14_summary(res, steps, dedupe, sens, bound_doc)
+     (out / "E14_summary.md").write_text(text, encoding="utf-8")
+     (out / "meta.json").write_text(json.dumps({"label": R.LABEL, "bound": bound_doc, "verdict": res["verdict"], "dedupe": dedupe,
+-                                               "n_perm": L.N_PERM, "n_boot": L.N_BOOT, "runtime_sec": round(time.time() - t0, 1)}, indent=2, default=str))
++                                               "n_perm": n_perm, "n_boot": n_boot, "bound_source": bound_source, "runtime_sec": round(time.time() - t0, 1)}, indent=2, default=str))
+     print(text)
+ 
+ 
+@@ -107,6 +104,10 @@ def main():
+     ap = argparse.ArgumentParser()
+     ap.add_argument("--stage", choices=["power", "models"], required=True)
+     ap.add_argument("--n-jobs", type=int, default=8)
++    ap.add_argument("--bound", type=float, default=None, help="Default: adjacent power JSON; optional explicit positive detectability bound")
++    ap.add_argument("--n-sims", type=int, default=P.N_SIMS)
++    ap.add_argument("--n-perm", type=int, default=L.N_PERM)
++    ap.add_argument("--n-boot", type=int, default=L.N_BOOT)
+     args = ap.parse_args()
+     root = config.LIFESNAPS_DIR
+     if not root.exists():
+@@ -114,9 +115,9 @@ def main():
+     out = config.RESULTS_DIR / "lifesnaps"
+     out.mkdir(parents=True, exist_ok=True)
+     if args.stage == "power":
+-        stage_power(out, root, args.n_jobs)
++        stage_power(out, root, args.n_jobs, args.n_sims, args.n_perm)
+     else:
+-        stage_models(out, root)
++        stage_models(out, root, args.bound, args.n_perm, args.n_boot)
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/stress2sleep/scripts/run_refit_bootstrap.py b/stress2sleep/scripts/run_refit_bootstrap.py
+index e24413a..cb7d3ef 100644
+--- a/stress2sleep/scripts/run_refit_bootstrap.py
++++ b/stress2sleep/scripts/run_refit_bootstrap.py
+@@ -1,9 +1,9 @@
+-"""POST-HOC (not pre-specified) refit cluster bootstrap for the E12 and E14 TOST intervals, plus the permutation-null cross-check for E12.
++"""Refit cluster bootstrap (revised primary uncertainty method) for the E12 and E14 TOST intervals, plus the permutation-null cross-check for E12.
+ 
+     python scripts/run_refit_bootstrap.py                 # E12 then E14: 500 resamples each, seed 20240601
+     python scripts/run_refit_bootstrap.py --only E14
+ 
+-Writes only new files under results/posthoc_refit_bootstrap/. The pre-specified E12 / E14 results are not touched.
++Writes only new files under results/refit_bootstrap/. The pre-specified E12 / E14 results are not touched.
+ """
+ from __future__ import annotations
+ 
+@@ -22,11 +22,12 @@ warnings.filterwarnings("ignore")
+ 
+ from app import config, lifesnaps as L, refit_bootstrap as RB  # noqa: E402
+ from app.data import pmdata_loader  # noqa: E402
+-from app.evaluation import stress_permutation_test  # noqa: E402
++from app.evaluation import stress_permutation_test, participant_cv
++from app.timing_audit import cluster_bootstrap_mean, tost_from_bootstrap  # noqa: E402
+ from app.features import build_features, labelled  # noqa: E402
+ 
+-LABEL = "POST-HOC robustness check (not pre-specified)"
+-OUT = config.RESULTS_DIR / "posthoc_refit_bootstrap"
++LABEL = "Refit participant-bootstrap uncertainty (methodological revision)"
++OUT = config.RESULTS_DIR / "refit_bootstrap"
+ 
+ 
+ def run_e12(n_jobs: int, n_boot: int) -> dict:
+@@ -34,17 +35,17 @@ def run_e12(n_jobs: int, n_boot: int) -> dict:
+     real = labelled(build_features(pmdata_loader.load_pmdata()))
+     units = RB.split_units(real)
+     est = RB.pooled_effect_original(units, RB.fit_effect_e12)
+-    saved = pd.read_csv(config.RESULTS_DIR / "pmdata" / "E12_tost.csv").iloc[0]
++    gain = participant_cv(real, {"kind": "ridge"}, calibrate=False)["gain"]
++    valid = np.isfinite(gain)
++    saved = tost_from_bootstrap(cluster_bootstrap_mean(gain, real["participant_id"].to_numpy(), n_boot, RB.SEED), est, 0.5)
+     boot = RB.refit_bootstrap(units, RB.fit_effect_e12, n_boot, RB.SEED, n_jobs)
+     s = RB.summarise(boot, est, bound=0.5)
+     pd.DataFrame({"resample": np.arange(n_boot), "effect": boot}).to_csv(OUT / "E12_refit_bootstrap.csv", index=False)
+-    perm = stress_permutation_test(real, {"kind": "ridge"}, n_perm=199, seed=0)
+-    s.update({"analysis": "E12", "n_participants": len(units), "n_nights": int(len(real)), "fixed_model_estimate": float(saved["estimate"]),
++    perm = stress_permutation_test(real, {"kind": "ridge"}, n_perm=config.N_PERM, seed=0)
++    s.update({"analysis": "E12", "n_participants": int(real.loc[valid, "participant_id"].nunique()), "n_nights": int(valid.sum()), "fixed_model_estimate": float(saved["estimate"]),
+               "fixed_model_ci90_lo": float(saved["ci90_lo"]), "fixed_model_ci90_hi": float(saved["ci90_hi"]),
+               "perm_null_sd": float(perm["null_sd_gain"]), "perm_null_mean": float(perm["null_mean_gain"]), "perm_observed": float(perm["observed_gain"]),
+               "perm_p": float(perm["p_value"]), "perm_n": int(perm["n_perm"]), "runtime_sec": round(time.time() - t0, 1)})
+-    s["perm_ci_lo"], s["perm_ci_hi"] = s["estimate"] - 1.645 * s["perm_null_sd"], s["estimate"] + 1.645 * s["perm_null_sd"]
+-    s["perm_inside_bounds"] = bool(s["perm_ci_lo"] > -s["bound"] and s["perm_ci_hi"] < s["bound"])
+     return s
+ 
+ 
+@@ -55,40 +56,28 @@ def run_e14(n_jobs: int, n_boot: int) -> dict:
+     frame = L.analysis_frame(feats, 20)
+     units = RB.split_units(frame)
+     est = RB.pooled_effect_original(units, RB.fit_effect_e14)
+-    saved = pd.read_csv(config.RESULTS_DIR / "lifesnaps" / "E14_tost.csv").iloc[0]
+-    bound = float(saved["bound"])
++    bound = float(json.loads((config.RESULTS_DIR / "lifesnaps" / "E14_power_bound.json").read_text())["bound"])
++    effects = L.fit_predict(frame, "ridge", L.participant_splits(frame))["effect"]
++    valid = np.isfinite(effects)
++    saved = tost_from_bootstrap(cluster_bootstrap_mean(effects, frame["participant_id"].to_numpy(), n_boot, RB.SEED), est, bound)
+     boot = RB.refit_bootstrap(units, RB.fit_effect_e14, n_boot, RB.SEED, n_jobs)
+     s = RB.summarise(boot, est, bound=bound)
+     pd.DataFrame({"resample": np.arange(n_boot), "effect": boot}).to_csv(OUT / "E14_refit_bootstrap.csv", index=False)
+-    perm = pd.read_csv(config.RESULTS_DIR / "lifesnaps" / "E14_permutation.csv").iloc[0]
+-    s.update({"analysis": "E14", "n_participants": len(units), "n_nights": int(len(frame)), "fixed_model_estimate": float(saved["estimate"]),
++    perm = L.permutation_test(frame, L.participant_splits(frame), est, n_perm=config.N_PERM, seed=0)
++    s.update({"analysis": "E14", "n_participants": int(frame.loc[valid, "participant_id"].nunique()), "n_nights": int(valid.sum()), "fixed_model_estimate": float(saved["estimate"]),
+               "fixed_model_ci90_lo": float(saved["ci90_lo"]), "fixed_model_ci90_hi": float(saved["ci90_hi"]),
+               "perm_null_sd": float(perm["null_sd"]), "perm_null_mean": float(perm["null_mean"]), "perm_observed": float(perm["observed"]),
+               "perm_p": float(perm["p_one_sided"]), "perm_n": int(perm["n_perm"]), "runtime_sec": round(time.time() - t0, 1)})
+-    s["perm_ci_lo"], s["perm_ci_hi"] = s["estimate"] - 1.645 * s["perm_null_sd"], s["estimate"] + 1.645 * s["perm_null_sd"]
+-    s["perm_inside_bounds"] = bool(s["perm_ci_lo"] > -s["bound"] and s["perm_ci_hi"] < s["bound"])
+     return s
+ 
+ 
+ def summary_text(rows: list[dict]) -> str:
+-    lines = [f"# {LABEL}: refit cluster bootstrap for the E12 and E14 TOST intervals", "",
+-             "**Post-hoc, not pre-specified.** The pre-specified intervals keep the out-of-fold models fixed and resample participants only, which understates the "
+-             "uncertainty. Here every resample draws participants with replacement (n draws), re-runs leave-one-participant-out on the resample and recomputes the effect; "
+-             "all copies of a participant drawn more than once are held out together in the same fold, so no person is in both training and test. 500 resamples, seed 20240601, "
+-             "90% percentile CI.", ""]
++    from app.refit_bootstrap import equivalence_report_lines
++    lines = [f"# {LABEL}", "", "This revised estimator refits every model and all copies of a participant are held out together.", ""]
+     for s in rows:
+-        lines += [f"## {s['analysis']}: " + ("PMData ridge stress effect (SE points per stress level), bound +-0.50" if s["analysis"] == "E12"
+-                                             else "LifeSnaps ridge tension effect (SE points, share 0 vs 1), bound +-0.80"), "",
+-                  f"- {s['n_participants']} participants, {s['n_nights']} nights. Point estimate {s['estimate']:+.3f} (the pre-specified fixed-model estimate is {s['fixed_model_estimate']:+.3f}).",
+-                  f"- Pre-specified fixed-model 90% CI: {s['fixed_model_ci90_lo']:+.3f} to {s['fixed_model_ci90_hi']:+.3f} (width {s['fixed_model_ci90_hi'] - s['fixed_model_ci90_lo']:.3f}).",
+-                  f"- **Refit bootstrap 90% CI: {s['ci90_lo']:+.3f} to {s['ci90_hi']:+.3f}** (width {s['ci90_hi'] - s['ci90_lo']:.3f}; bootstrap mean {s['boot_mean']:+.3f}, SD {s['boot_sd']:.3f}). "
+-                  + (f"**It lies inside +-{s['bound']:.2f}.**" if s["inside_bounds"] else f"**It does NOT lie inside +-{s['bound']:.2f}.**")
+-                  + f" One-sided bootstrap p-values {s['p_lower']:.4f} (lower) and {s['p_upper']:.4f} (upper), TOST p = {s['p_tost']:.4f}.",
+-                  f"- Permutation-null cross-check ({s['perm_n']} permutations{' for E12, run here' if s['analysis'] == 'E12' else ', from E14'}): null SD {s['perm_null_sd']:.3f}; "
+-                  f"estimate +-1.645 SD = {s['perm_ci_lo']:+.2f} to {s['perm_ci_hi']:+.2f}, "
+-                  + ("inside" if s["perm_inside_bounds"] else "NOT inside") + f" +-{s['bound']:.2f}.", ""]
+-    lines += ["Limitations: with 16 (E12) and 31 (E14) participants the bootstrap is approximate; each resample contains roughly 63% of the distinct participants, so the refit models "
+-              "are trained on fewer people than the original; the effect describes the model, not a causal effect."]
++        lines += [f"## {s['analysis']}: {s['n_nights']} valid effect nights, {s['n_participants']} participants", ""]
++        lines += equivalence_report_lines(s, "SE points")
++    lines += ["Limitations: approximate percentile-bootstrap inference with few participants; model-based association, not causation."]
+     return "\n".join(lines) + "\n"
+ 
+ 
+@@ -106,7 +95,7 @@ def main():
+             print(name, {k: (round(v, 4) if isinstance(v, float) else v) for k, v in rows[-1].items()}, flush=True)
+     pd.DataFrame(rows).round(5).to_csv(OUT / "refit_summary.csv", index=False)
+     text = summary_text(rows)
+-    (OUT / "POSTHOC_REFIT_SUMMARY.md").write_text(text, encoding="utf-8")
++    (OUT / "REFIT_SUMMARY.md").write_text(text, encoding="utf-8")
+     (OUT / "meta.json").write_text(json.dumps({"label": LABEL, "n_boot": args.n_boot, "seed": RB.SEED}, indent=2))
+     print(text)
+ 
+diff --git a/stress2sleep/scripts/run_shap_stability.py b/stress2sleep/scripts/run_shap_stability.py
+index 13f5fc4..ffd53f7 100644
+--- a/stress2sleep/scripts/run_shap_stability.py
++++ b/stress2sleep/scripts/run_shap_stability.py
+@@ -64,7 +64,7 @@ def main():
+     ls_feats = list(L.INPUTS) + ["_baseline"]
+     s2, k2 = run_dataset("LifeSnaps", frame, S.fold_shap_lifesnaps, ls_feats, S.LIFESNAPS_LABELS, out_dir, fig_dir, "lifesnaps_")
+     pd.concat([s1, s2], ignore_index=True).round(6).to_csv(out_dir / "shap_stability_summary.csv", index=False)
+-    pd.concat([k1, k2], ignore_index=True).round(6).to_csv(out_dir / "shap_stability_kendall.csv", index=False)
++    S.kendall_export_table(pd.concat([k1, k2], ignore_index=True)).to_csv(out_dir / "shap_stability_kendall.csv", index=False)
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/stress2sleep/tests/test_comparison.py b/stress2sleep/tests/test_comparison.py
+index d62ce67..d86b5b2 100644
+--- a/stress2sleep/tests/test_comparison.py
++++ b/stress2sleep/tests/test_comparison.py
+@@ -100,7 +100,7 @@ def test_ensemble_coverage_flag(run_experiments):
+     edge = run_experiments.ensemble_calibration_note(pd.Series([0.88]))   # exactly at the floor: no flag
+     one_run_low = run_experiments.ensemble_calibration_note(pd.Series([0.95, 0.95, 0.80]))
+     for note in (low, ok, edge, one_run_low):
+-        assert "Ensemble calibration shortcut" in note                     # limitation is always stated
++        assert "Nested ensemble calibration" in note                     # limitation is always stated
+     assert "FLAG" in low and "FLAG" in one_run_low
+     assert "FLAG" not in ok and "FLAG" not in edge
+ 
+@@ -141,7 +141,7 @@ def test_e6_end_to_end_small(run_experiments):
+     base_rows = pre[pre["reference"] == "personal_baseline"]
+     assert base_rows[["ci_lo", "ci_hi"]].notna().all().all()
+     # summary text
+-    assert text.startswith("# E6") and "## Verdict" in text and "Ensemble calibration shortcut" in text
++    assert text.startswith("# E6") and "## Verdict" in text and "Nested ensemble calibration" in text
+     assert ("Best model = " in text) or ("No model is significantly better than" in text)
+     assert "## mixed_effects: why a new person can get a poor prediction" in text
+     assert "ignores the baseline" in text and "reported as specified" in text
+diff --git a/stress2sleep/tests/test_figures.py b/stress2sleep/tests/test_figures.py
+index 812df92..289ca3b 100644
+--- a/stress2sleep/tests/test_figures.py
++++ b/stress2sleep/tests/test_figures.py
+@@ -33,7 +33,8 @@ def mf():
+ 
+ def _snapshot():
+     return {str(p): p.stat().st_mtime_ns for p in RESULTS.rglob("*")
+-            if p.is_file() and "figures" not in p.parts and p.suffix in {".csv", ".json", ".md", ".txt"}}
++            if p.is_file() and not {"figures", "runs", "archive"}.intersection(p.relative_to(RESULTS).parts)
++            and p.suffix in {".csv", ".json", ".md", ".txt"}}
+ 
+ 
+ @needs_results
+diff --git a/stress2sleep/tests/test_lifesnaps.py b/stress2sleep/tests/test_lifesnaps.py
+index 63a946a..18b2990 100644
+--- a/stress2sleep/tests/test_lifesnaps.py
++++ b/stress2sleep/tests/test_lifesnaps.py
+@@ -198,7 +198,7 @@ def test_permutation_test_is_one_sided_with_the_pre_specified_p_formula():
+     obs = float(np.nanmean(L.fit_predict(fr, "ridge", splits)["effect"]))
+     t = L.permutation_test(fr, splits, obs, n_perm=19, seed=1)
+     assert t["n_perm"] == 19 and 1 / 20 <= t["p_one_sided"] <= 1 and t["p_one_sided"] <= 0.1         # strong effect: observed beats (almost) all nulls
+-    assert L.N_PERM == 199 and P.N_PERM_POWER == 99
++    assert L.N_PERM == 199 and P.N_PERM_POWER >= 199
+     t_null = L.permutation_test(fr, splits, -5.0, n_perm=9, seed=1)                                    # an observed value below every null
+     assert t_null["p_one_sided"] == pytest.approx(1.0)
+     assert L.permutation_test(fr, splits, 1e9, n_perm=9, seed=1)["p_one_sided"] == pytest.approx(1 / 10)
+@@ -265,21 +265,20 @@ def runner():
+     return mod
+ 
+ 
+-def test_models_refuse_to_run_without_the_documented_bound(runner, tmp_path, monkeypatch):
+-    nf = tmp_path / "NEXT_STEPS.md"
+-    nf.write_text("**E14 TOST bound (SE points, tension share 0 vs 1): NOT YET SET (power simulation not yet run)**")
+-    assert runner.read_bound_from_next_steps(nf) is None
+-    nf.write_text("text\n**E14 TOST bound (SE points, tension share 0 vs 1): 2.85**\nmore")
+-    assert runner.read_bound_from_next_steps(nf) == 2.85
+-    (tmp_path / "E14_power_bound.json").write_text('{"bound": 2.85}')
+-    monkeypatch.setattr(runner, "read_bound_from_next_steps", lambda path=None: None)
+-    with pytest.raises(SystemExit, match="must state the TOST bound"):
+-        runner.stage_models(tmp_path, tmp_path)
+-    monkeypatch.setattr(runner, "read_bound_from_next_steps", lambda path=None: 3.0)                 # documented value differs from the simulation
+-    with pytest.raises(SystemExit, match="must state the TOST bound"):
+-        runner.stage_models(tmp_path, tmp_path)
+-    with pytest.raises(SystemExit, match="Run --stage power first"):
+-        runner.stage_models(tmp_path / "empty", tmp_path)
++def test_models_use_explicit_or_simulation_bound_without_parsing_prose(runner, tmp_path):
++    assert runner.resolve_bound(tmp_path, 2.85)[0] == 2.85
++    (tmp_path / "NEXT_STEPS.md").write_text("arbitrary prose without a bound")
++    with pytest.raises(ValueError, match="Run --stage power first"):
++        runner.resolve_bound(tmp_path)
++    (tmp_path / "E14_power_bound.json").write_text('{"bound": 0.85}')
++    assert runner.resolve_bound(tmp_path) == (0.85, "simulation-derived 80% detectability bound")
++    assert runner.resolve_bound(tmp_path, 1.0)[0] == 1.0  # explicit override is intentional, not a prose gate
++    for invalid in [0., -1., float("nan"), float("inf")]:
++        with pytest.raises(ValueError, match="positive finite"):
++            runner.resolve_bound(tmp_path, invalid)
++    (tmp_path / "E14_power_bound.json").write_text('{"bound": null}')
++    with pytest.raises(ValueError, match="did not identify"):
++        runner.resolve_bound(tmp_path)
+ 
+ 
+ def test_next_steps_documents_the_approved_rules():
+diff --git a/stress2sleep/tests/test_pmdata_loader.py b/stress2sleep/tests/test_pmdata_loader.py
+index 6d5aa98..0974288 100644
+--- a/stress2sleep/tests/test_pmdata_loader.py
++++ b/stress2sleep/tests/test_pmdata_loader.py
+@@ -39,7 +39,7 @@ def test_alignment_and_stress_flip(tmp_path):
+     _write_participant(tmp_path, "p02", [(1, 3), (2, 3)], nights=[(2, 400, 360, True)])
+     df = load_pmdata(tmp_path, stress_higher_is_relaxed=True)
+     p1 = df[df.participant_id == "p01"].set_index(df[df.participant_id == "p01"]["date"].dt.day)
+-    assert list(p1["stress"]) == [1.0, 5.0, 3.0]
++    assert list(p1["stress"].dropna()) == [1.0, 5.0, 3.0]
+     # Day 1's target is the night ending Nov 2: 400/500 = 80%
+     assert np.isclose(p1.loc[1, "se_next"], 80.0)
+     # Day 1's se_prev is the night ending Nov 1: 432/480 = 90%
+diff --git a/stress2sleep/tests/test_refit_bootstrap.py b/stress2sleep/tests/test_refit_bootstrap.py
+index d149b39..d3d0357 100644
+--- a/stress2sleep/tests/test_refit_bootstrap.py
++++ b/stress2sleep/tests/test_refit_bootstrap.py
+@@ -86,9 +86,9 @@ def test_summary_ci_inside_flag_and_one_sided_p_values():
+     boot = np.linspace(-0.2, 0.2, 400)
+     s = RB.summarise(boot, 0.0, bound=0.5)
+     assert s["inside_bounds"] and s["ci90_lo"] == pytest.approx(np.percentile(boot, 5)) and s["ci90_hi"] == pytest.approx(np.percentile(boot, 95))
+-    assert s["p_lower"] == pytest.approx(1 / 401) and s["p_tost"] == max(s["p_lower"], s["p_upper"]) and s["n_boot"] == 400
++    assert s["tail_fraction_lower"] == pytest.approx(1 / 401) and s["tail_fraction_max"] == max(s["tail_fraction_lower"], s["tail_fraction_upper"]) and s["n_boot"] == 400
+     wide = RB.summarise(np.linspace(-1, 1, 400), 0.0, bound=0.5)
+-    assert not wide["inside_bounds"] and wide["p_tost"] > 0.05
++    assert not wide["inside_bounds"] and wide["tail_fraction_max"] > 0.05
+ 
+ 
+ def test_refit_interval_is_wider_than_the_fixed_model_interval_on_data_with_real_between_person_differences():
+@@ -103,16 +103,17 @@ def test_refit_interval_is_wider_than_the_fixed_model_interval_on_data_with_real
+     assert np.isfinite(boot).all()
+ 
+ 
+-def test_post_hoc_label_and_output_location():
++def test_revised_primary_label_and_output_location():
+     import importlib.util
+     from pathlib import Path
+     root = Path(__file__).resolve().parents[1]
+     spec = importlib.util.spec_from_file_location("run_refit_t", root / "scripts" / "run_refit_bootstrap.py")
+     mod = importlib.util.module_from_spec(spec)
+     spec.loader.exec_module(mod)
+-    assert mod.OUT.name == "posthoc_refit_bootstrap" and mod.LABEL.startswith("POST-HOC")
+-    text = mod.summary_text([{"analysis": "E12", "n_participants": 16, "n_nights": 1400, "estimate": -0.017, "fixed_model_estimate": -0.017, "fixed_model_ci90_lo": -0.07,
+-                              "fixed_model_ci90_hi": 0.05, "ci90_lo": -0.2, "ci90_hi": 0.2, "boot_mean": 0.0, "boot_sd": 0.12, "bound": 0.5, "inside_bounds": True,
+-                              "p_lower": 0.002, "p_upper": 0.002, "p_tost": 0.002, "perm_n": 199, "perm_null_sd": 0.1, "perm_ci_lo": -0.18, "perm_ci_hi": 0.15,
+-                              "perm_inside_bounds": True}])
+-    assert "Post-hoc, not pre-specified" in text and "all copies of a participant" in text and "lies inside +-0.50" in text
++    assert mod.OUT.name == "refit_bootstrap" and "methodological revision" in mod.LABEL
++    row = RB.summarise(np.linspace(-0.2, 0.2, 100), -0.017, 0.5)
++    row.update(analysis="E12", n_participants=16, n_nights=1400, fixed_model_ci90_lo=-0.07, fixed_model_ci90_hi=0.05)
++    text = mod.summary_text([row])
++    assert "all copies of a participant" in text and "refit bootstrap 90% CI" in text
++    assert "valid effect nights" in text and "Secondary diagnostic only" in text
++    assert "not exact TOST p-values" in text
+diff --git a/stress2sleep/tests/test_timing_audit.py b/stress2sleep/tests/test_timing_audit.py
+index 54cc7d2..fd143e7 100644
+--- a/stress2sleep/tests/test_timing_audit.py
++++ b/stress2sleep/tests/test_timing_audit.py
+@@ -132,16 +132,16 @@ def test_tost_from_bootstrap_p_values_and_conclusion():
+     rng = np.random.default_rng(0)
+     narrow = rng.normal(0.0, 0.1, 2000)
+     r = T.tost_from_bootstrap(narrow, 0.0, bound=0.5)
+-    assert r["equivalent"] and r["p_lower"] < 0.01 and r["p_upper"] < 0.01 and r["p_tost"] == max(r["p_lower"], r["p_upper"])
++    assert r["equivalent"] and r["tail_fraction_lower"] < 0.01 and r["tail_fraction_upper"] < 0.01 and r["tail_fraction_max"] == max(r["tail_fraction_lower"], r["tail_fraction_upper"])
+     assert -0.5 < r["ci90_lo"] < r["ci90_hi"] < 0.5
+     wide = rng.normal(0.1, 0.5, 2000)
+     r2 = T.tost_from_bootstrap(wide, 0.1, bound=0.5)
+-    assert not r2["equivalent"] and r2["p_tost"] > 0.05 and r2["ci90_lo"] < -0.5 < 0.5 < r2["ci90_hi"] + 0.6
++    assert not r2["equivalent"] and r2["tail_fraction_max"] > 0.05 and r2["ci90_lo"] < -0.5 < 0.5 < r2["ci90_hi"] + 0.6
+     # exact formula
+     boot = np.array([-0.6, -0.2, 0.0, 0.3, 0.7])
+     r3 = T.tost_from_bootstrap(boot, 0.0, bound=0.5)
+-    assert r3["p_lower"] == pytest.approx((1 + 1) / 6) and r3["p_upper"] == pytest.approx((1 + 1) / 6)
+-    assert r3["equivalent"] == (r3["p_tost"] < 0.05) and r3["equivalent"] == (-0.5 < r3["ci90_lo"] and r3["ci90_hi"] < 0.5)
++    assert r3["tail_fraction_lower"] == pytest.approx((1 + 1) / 6) and r3["tail_fraction_upper"] == pytest.approx((1 + 1) / 6)
++    assert r3["equivalent"] == (r3["tail_fraction_max"] < 0.05) and r3["equivalent"] == (-0.5 < r3["ci90_lo"] and r3["ci90_hi"] < 0.5)
+ 
+ 
+ def test_e12_uses_the_e5_estimate_and_separates_a_real_effect_from_a_null():
+@@ -153,7 +153,7 @@ def test_e12_uses_the_e5_estimate_and_separates_a_real_effect_from_a_null():
+     assert r0["equivalent"] and r0["ci90_lo"] > -0.5 and r0["ci90_hi"] < 0.5
+     real = labelled(build_features(generate(SCMConfig(n_participants=12, n_days=120, seed=11, effect_scale=2.0))))
+     r1 = T.run_equivalence(real, bound=0.5, n_boot=400)
+-    assert not r1["equivalent"] and r1["estimate"] > 0.5 and r1["p_lower"] < 0.05 and r1["p_upper"] > 0.05
++    assert not r1["equivalent"] and r1["estimate"] > 0.5 and r1["tail_fraction_lower"] < 0.05 and r1["tail_fraction_upper"] > 0.05
+ 
+ 
+ def test_summaries_are_labelled_state_the_verdict_and_warn_that_b_and_c_are_not_forecasts():

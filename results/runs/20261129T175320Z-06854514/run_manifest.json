@@ -1,0 +1,923 @@
+{
+  "schema_version": 1,
+  "run_id": "20261129T175320Z-06854514",
+  "created_at": "2026-11-29T17:53:20+00:00",
+  "status": "complete",
+  "git": {
+    "commit": "0685451472c265490783fc889847477c5ebe1fed",
+    "status": [
+      " M stress2sleep/README.md",
+      " M stress2sleep/app/comparison.py",
+      " M stress2sleep/app/config.py",
+      " M stress2sleep/app/data/pmdata_loader.py",
+      " M stress2sleep/app/evaluation.py",
+      " M stress2sleep/app/followups.py",
+      " M stress2sleep/app/followups_report.py",
+      " M stress2sleep/app/lifesnaps.py",
+      " M stress2sleep/app/lifesnaps_power.py",
+      " M stress2sleep/app/lifesnaps_report.py",
+      " M stress2sleep/app/mmash.py",
+      " M stress2sleep/app/mmash_report.py",
+      " M stress2sleep/app/modeling.py",
+      " M stress2sleep/app/person_sensitivity.py",
+      " M stress2sleep/app/pipeline.py",
+      " M stress2sleep/app/refit_bootstrap.py",
+      " M stress2sleep/app/shap_stability.py",
+      " M stress2sleep/app/timing_audit.py",
+      " M stress2sleep/app/timing_report.py",
+      " M stress2sleep/requirements.txt",
+      " M stress2sleep/scripts/night_filter_before_after.py",
+      " M stress2sleep/scripts/pmdata_night_filter_log.py",
+      " M stress2sleep/scripts/run_experiments.py",
+      " M stress2sleep/scripts/run_followups.py",
+      " M stress2sleep/scripts/run_lifesnaps.py",
+      " M stress2sleep/scripts/run_refit_bootstrap.py",
+      " M stress2sleep/scripts/run_shap_stability.py",
+      " M stress2sleep/tests/test_comparison.py",
+      " M stress2sleep/tests/test_figures.py",
+      " M stress2sleep/tests/test_lifesnaps.py",
+      " M stress2sleep/tests/test_pmdata_loader.py",
+      " M stress2sleep/tests/test_refit_bootstrap.py",
+      " M stress2sleep/tests/test_timing_audit.py",
+      "?? stress2sleep/app/permutation.py",
+      "?? stress2sleep/app/ridge_effects.py",
+      "?? stress2sleep/app/run_report.py",
+      "?? stress2sleep/pytest.ini",
+      "?? stress2sleep/results/runs/",
+      "?? stress2sleep/scripts/run_all.py",
+      "?? stress2sleep/tests/test_pmdata_timing.py",
+      "?? stress2sleep/tests/test_reproducibility.py",
+      "?? stress2sleep/tests/test_ridge_effects.py",
+      "?? stress2sleep/tests/test_statistical_validation.py",
+      "?? stress2sleep/venv/"
+    ],
+    "source_patch_sha256": "5e007800a0cb41d013e1312e7924680c40e8be1c3ab03ab04e309aad156c1158"
+  },
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "executable": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\venv\\Scripts\\python.exe",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "packages": {
+    "Pygments": "2.21.0",
+    "annotated-doc": "0.0.7",
+    "annotated-types": "0.8.0",
+    "anyio": "4.16.0",
+    "certifi": "2026.11.20",
+    "click": "8.5.1",
+    "cloudpickle": "3.1.3",
+    "colorama": "0.4.6",
+    "contourpy": "1.3.3",
+    "cycler": "0.12.1",
+    "fastapi": "0.165.0",
+    "fonttools": "4.69.1",
+    "formulaic": "1.2.2",
+    "h11": "0.16.0",
+    "httpcore": "1.0.9",
+    "httpx": "0.29.0",
+    "idna": "3.20",
+    "iniconfig": "2.3.1",
+    "interface_meta": "2.0.1",
+    "joblib": "1.6.0",
+    "kiwisolver": "1.5.1",
+    "llvmlite": "0.50.0",
+    "matplotlib": "3.11.2",
+    "narwhals": "2.29.0",
+    "numba": "0.68.1",
+    "numpy": "2.4.6",
+    "opentelemetry-api": "1.45.2",
+    "packaging": "26.4",
+    "pandas": "3.1.1",
+    "patsy": "1.0.3",
+    "pillow": "13.0.0",
+    "pip": "24.0",
+    "pluggy": "1.7.0",
+    "pydantic": "2.14.4",
+    "pydantic_core": "2.50.5",
+    "pyparsing": "3.3.3",
+    "pytest": "9.2.0",
+    "python-dateutil": "4.0.0",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.17.1",
+    "setuptools": "65.5.0",
+    "shap": "0.51.0",
+    "slicer": "0.0.8",
+    "starlette": "1.10.0",
+    "statsmodels": "0.15.0",
+    "threadpoolctl": "3.8.0",
+    "tqdm": "4.70.1",
+    "typing-inspection": "0.4.5",
+    "typing_extensions": "4.16.0",
+    "tzdata": "2026.6",
+    "uvicorn": "0.55.0",
+    "wrapt": "2.5.2"
+  },
+  "source_hashes": {
+    "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/comparison.py": "13806839b71678f786e6e76e2a9094749a0f6325fd251b75744c4a1ce145e8e2",
+    "app/config.py": "ccf9b2bde0c5232bd6633334a2e60a0ce5835c1718adf143d1977f43ae7c2857",
+    "app/data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/data/pmdata_loader.py": "a32c61fc9d74fd6ea19794049f9334b5eeaa77a56181013d37bbbebc080e2564",
+    "app/data/synthetic.py": "14e9cd972da804398aad804d6574702e7542495b42a28f24c25dfcd0289e91b8",
+    "app/evaluation.py": "f80903b71636143ebafb4e79713dff129b64721e86d7cd85e387f27f3cf7d6b2",
+    "app/explain.py": "e85671877591ec8f9b498f4772f9dcc22ebb58c11234e9ecf8f8504b244eeadd",
+    "app/features.py": "287fa498382997a71f076853e11f423adac42283130b3888812d48f2ff8d4cd8",
+    "app/followups.py": "de46694fb5552d86bbefbc9df50add14001e33d8f55020dc3698d13b3b7d0f67",
+    "app/followups_report.py": "16f98fda66ac79d89c52f5058c82e65f557d01b3531c5d6ae43c552eaa777948",
+    "app/lifesnaps.py": "b07bb59acd4995f62ddeb72d00db3d69a8932bf8d2a325ac6fb2eda05582ff5e",
+    "app/lifesnaps_power.py": "402278279a1db96640619d3b64e6b650e7e6c81b2fa73f0ce5f0f6ccc85a66dc",
+    "app/lifesnaps_report.py": "ce0a415c3f5f979ca6751ef59f418f52855e301950b547e56b056c141686e13c",
+    "app/main.py": "a363021b8c2d79f0d6dbfbe588df6630d2c84d298390a27e6b99933b193c0b71",
+    "app/mmash.py": "1e4f7166bc6eb2e00a4c21e4b167b4969078f458830f971c49162a705019f0d1",
+    "app/mmash_report.py": "2210d6385313fd039aa2c465693dcfc279cb54ffb8e66ec1324191fa9c6d9e27",
+    "app/modeling.py": "0f077c166f80269238163e496898c43babac0f4ba59a5d897d6647f57be1ab14",
+    "app/permutation.py": "8483c3d28cac5ab8385e91b6bbe1a59d23f4c5ea9edb4adebf9daa63b5de3b03",
+    "app/person_sensitivity.py": "235c4fbb2c97ef1a7f1ef2e7be0dcaa199acbf913616a445a4f0aedbffc87b64",
+    "app/pipeline.py": "e98b537badf6f0c93a4e8d218dcc37ea48d29a3e43791f133eea3c25d0c8785e",
+    "app/refit_bootstrap.py": "ad5d71b784812e0ede295187c3c6128293a5221d33af9f444fefbc4a97bed289",
+    "app/registry.py": "194dd0c540217e342701ecbf3ea60eee7658a2bd9c59d7c30f324c1fa85144b1",
+    "app/ridge_effects.py": "8e6a35c7c32d623c9df8477991d2af41447e7a1b006583c5c29e721ed3f79147",
+    "app/run_report.py": "0235ce8de18997f4450120e07f1aa05e33a18b8641e6b4b1d5b0fcbb528c20e1",
+    "app/schemas.py": "de8ea4281dc2feba41bfb70bb2c4224ac6b9374f98756689061623710a5c7aa4",
+    "app/shap_explain.py": "897469789bd5c3913f4273bcc3db38d36234239b02f336dd3d2f0ab387d4408d",
+    "app/shap_stability.py": "9d1473aa76e0a20fa37cdc2c577896ccd9ff6bef89aef28f75a77196ef0e767e",
+    "app/timing_audit.py": "80158a90758be77aa1005aeb1416f6a472ae96397881feb03982bc3c05b2ed79",
+    "app/timing_report.py": "c5e69993d067c48d203f872ec5a2bdad8f56532c8f387cdeee495fbe0e0fd9ce",
+    "scripts/download_pmdata.py": "5186127adc63c222e2ef6fe4a57cd62c3063fb0daee08b56bda2a69a7c5dea61",
+    "scripts/e6_outlier_note.py": "23eb52d939a3977ef3755884d5fe1bbc6e91cd4b34021b1deb698d1f1cd37c72",
+    "scripts/export_e6_oof.py": "379363eadac115ff4350669a5602885990341443056a3a821484cafb511a2d36",
+    "scripts/export_whatif_curves.py": "b50588fd6af92da6665bd9f0405adb49227812f24e071a1d1afa84a5cfc574aa",
+    "scripts/make_figures.py": "2038578e53f50ad1af8984fb8b586c6142b3ca15ad717b5cf61a2333dd4c362c",
+    "scripts/night_filter_before_after.py": "ccb1b03e99d684d932f55ad13ad5451c6f34a54c4374a361746f429b5540d415",
+    "scripts/pmdata_night_filter_log.py": "4409328ed6a30fd64ea35385e0038a80516a8a2b35335c314e2aa84441f3e594",
+    "scripts/run_all.py": "34aa53e342103b756bf46fdc584988340d83808325f5948a45c105dde94ec7f9",
+    "scripts/run_experiments.py": "4a24d34f260097fe6e2efc884e011687a8d9e9a7a4955226976f279cb5edb717",
+    "scripts/run_followups.py": "c175fd4edf16d7c7cdc36519fcfb3b662f6b33ed8ef3bfb0551bb966d5b63a53",
+    "scripts/run_lifesnaps.py": "17c5b05f32fc9b0b0a33875394efd3e12ebb7063242a6ad0948c5410aea839a4",
+    "scripts/run_mmash.py": "caa61aaae26b750ee52847027dd581faf7ad6d532291cb8c242c9567f0347279",
+    "scripts/run_refit_bootstrap.py": "284c264d9d8348aca5da7d137246ced3b952ad2baf417e67bf049b09b698098a",
+    "scripts/run_sensitivity_window.py": "64cabbbeaa57d231e96a01f5d5ec6b0f826a1c9c8f2128d5c341987f1124f845",
+    "scripts/run_shap.py": "6bc8a79911ed9160cdf94b6569cea708a58e43312a375bbfd4d39b2ce1a45c91",
+    "scripts/run_shap_stability.py": "2c7d370d2aa188ee05550db9b1a555b3499c473fe0e96af3be9ad084ac7085d4",
+    "scripts/run_timing_audit.py": "069a8f0c3eefad8c77b3fd1b7d87ad2a78bf3099e38d10e6fc707dd54ca6ee77",
+    "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/test_api.py": "0129f94cd3eb875eacfe0db8db24296057c795146ac398aa3abc7ddf78a577ee",
+    "tests/test_comparison.py": "4ffc29975b7c79b1f043e236435bdfa135942f1518d4a92efbc418ec25c76b2d",
+    "tests/test_features.py": "7b29fc197a4cb1685bd57f343d47efdb077c4908aa9825fc69300122877496ea",
+    "tests/test_figures.py": "b41049b812de73729b6026d9992aae09e83a21655f1c910db56413c50d387288",
+    "tests/test_followups.py": "b22340b21f95b799582165d152e95a1dff1204ce2bc5f7d9dde244619843eb65",
+    "tests/test_lifesnaps.py": "6a36b353be110615be4f6ded35d7d0265f6ff3d960033c12de5cfc53fd14c020",
+    "tests/test_mmash.py": "af648f8703f38e243d88e5749bcf0be52623eb510b4a270756b4a71ea1e349e6",
+    "tests/test_models_and_synthetic.py": "80e921324f368e2e09b0ec3a213ddeeaacf9bb6c9caad463534693953926b74d",
+    "tests/test_oof_and_outlier.py": "b51f688ce090dd554678aecc7744fe1467c97b78abf65e1f2dcb32abe341b1d5",
+    "tests/test_person_sensitivity.py": "6b1ef7f57b38eff82c8526371a393718a280ad0b86f19de7325b059ba6e0133e",
+    "tests/test_pmdata_loader.py": "82110d21bf04296aa3cf07c58b99d7c6510d4be92c53ee888cbe8b96e1fad5bc",
+    "tests/test_pmdata_timing.py": "77d8ad6e536fc8d5a460d6329e3ca596deff9ef9b527de9694a8fc93cecf7c5c",
+    "tests/test_refit_bootstrap.py": "f7642ebeb836c5468c4e7b6a2bcb739b88a7d3864c15b0f313b99d031274ac97",
+    "tests/test_reproducibility.py": "bc3d34385ff01a7612df481758317039af30abb44ffec589991a964bb1af8580",
+    "tests/test_ridge_effects.py": "6519da87ba1e3dfd35a5dad9ca4bdb6b8d08ab0162ec4412b3117a4d43f406a2",
+    "tests/test_shap.py": "063c71885d8931b8274be71f3d265171f77a204633c72140a77ba831dbbbc09c",
+    "tests/test_shap_stability.py": "b780b5a3c84c07399b3e1a050e9f42af6a95726c3f52d8f4df4b0c84bc8a8cf8",
+    "tests/test_statistical_validation.py": "3f38ffdba0e2580ab59898ac0e9fd58d0c597f2df4064ec182ca0531438e1391",
+    "tests/test_timing_audit.py": "7fe967edbe75b3e563af77d677585876021fbe0c0dce95300329840fb0b55dd7",
+    "requirements.txt": "4f9f360204127adf2d375b4c699705594e33be140e1e5969dacb534e36dc6813",
+    "README.md": "8094b4aa762cc69a0fae63c6fb0dfeb6d5268a1c531bd4177e73c13defd051c3",
+    "pytest.ini": "1ee4d0afb8a095c09584daa51c00176f1a3ed5439285e21ca00c071e5fe2d4e9",
+    "NEXT_STEPS.md": "1727a28ddf80d39b8574acddcb6eb95523035ff669b927b4abd30df9d3ed3f14",
+    "CLAUDE.md": "f3f6b3072a200287d71e5b44afa26d7ca673624dd149c90856ddec4abff92fbd"
+  },
+  "dataset_paths": {
+    "pmdata": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\data\\raw\\pmdata",
+    "lifesnaps": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\data\\raw\\lifesnaps",
+    "mmash": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\data\\raw\\mmash"
+  },
+  "datasets": {
+    "pmdata": {
+      "root": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\data\\raw\\pmdata",
+      "available": true,
+      "files": {
+        "p01/fitbit/sleep.json": {
+          "sha256": "3e140bfcb86856861ca3a70c48fefaf50c3764d588e0c53afbf62ed1734846d8",
+          "bytes": 544294
+        },
+        "p01/pmsys/wellness.csv": {
+          "sha256": "9dc6e6c0bd33487d4621ac4cf26a4f10b150d30a4bb1179b2b52f4396b1cde2e",
+          "bytes": 7244
+        },
+        "p02/fitbit/sleep.json": {
+          "sha256": "fcd1f4fbe8a5d066cd3c1ecfed1cd4072cced6efe544e80f346f00ab488b9841",
+          "bytes": 541442
+        },
+        "p02/pmsys/wellness.csv": {
+          "sha256": "0175eeb76a0ababbe55e413dec70768644c02a991afea672a6b0e979bbdafa09",
+          "bytes": 4427
+        },
+        "p03/fitbit/sleep.json": {
+          "sha256": "ac2c7d9ff40cc6e8d35b56762c66f147145a3582161b75ad00c957683da86417",
+          "bytes": 317602
+        },
+        "p03/pmsys/wellness.csv": {
+          "sha256": "e951fa6f4d4932df8dade879b5800e2bbb470b94eebfeb05dff508e3780032c4",
+          "bytes": 3692
+        },
+        "p04/fitbit/sleep.json": {
+          "sha256": "0e8ee4e38fd1d3c01397210eb9470b946c1bd99c8e4f18d8cae3b8b3ed224ec3",
+          "bytes": 695593
+        },
+        "p04/pmsys/wellness.csv": {
+          "sha256": "6a431a635071cf9a5ebbc20eb7122847f20f8a1472fb1c96573fa5a846393db2",
+          "bytes": 8341
+        },
+        "p05/fitbit/sleep.json": {
+          "sha256": "1111bf74616bf2994164d15631e3b31cb49ae6ea612f8cfb27724ccbe5e5a8e0",
+          "bytes": 441897
+        },
+        "p05/pmsys/wellness.csv": {
+          "sha256": "c1f6e1f492436450ee74bcac66265143d9c11d7fa4ea293a0067a2c642955420",
+          "bytes": 6025
+        },
+        "p06/fitbit/sleep.json": {
+          "sha256": "d965ca077205e078250743a41f2f1236510b40636f9c853ce76fe434b5f2a2ef",
+          "bytes": 554900
+        },
+        "p06/pmsys/wellness.csv": {
+          "sha256": "a60a0f533de146b5ca0558164b772a5ad738fd4c1f7795a0135246b7e3a31e8e",
+          "bytes": 6747
+        },
+        "p07/fitbit/sleep.json": {
+          "sha256": "f47eb7a7bbaab0dfccd3de36a8838ebfe7d1a03a21f088d2d043797c9276d32d",
+          "bytes": 597772
+        },
+        "p07/pmsys/wellness.csv": {
+          "sha256": "f33a14b06ccf6393895322391df5d3c0d6ea113322c5c9a7671c46bb22993897",
+          "bytes": 6008
+        },
+        "p08/fitbit/sleep.json": {
+          "sha256": "4d9b91c57acd63435cf9b1218025d2408852e3359dce26952e76c88c6a3e1cab",
+          "bytes": 664136
+        },
+        "p08/pmsys/wellness.csv": {
+          "sha256": "a4474f816d00ad23ba63887619383fb5530ec7dd955e19940fa73115767bdc7b",
+          "bytes": 5601
+        },
+        "p09/fitbit/sleep.json": {
+          "sha256": "182475ce0926229b411a933f466be3cced8372ae6d9ab82fe9334e27bc6caa48",
+          "bytes": 663656
+        },
+        "p09/pmsys/wellness.csv": {
+          "sha256": "77f4fcd0222bdb37d85b0991620851104f5d383c6aa9d2b5e2230805917baa4d",
+          "bytes": 4715
+        },
+        "p10/fitbit/sleep.json": {
+          "sha256": "ac4024122ea44c4630744a4bfaeabadd92493dd9f2e4c60240a38d9314cdf54a",
+          "bytes": 424438
+        },
+        "p10/pmsys/wellness.csv": {
+          "sha256": "b4fefbdfbb8f0ec7178c0cc83efcc03a2f68ebe227e11e67a5471cd25840aab1",
+          "bytes": 4954
+        },
+        "p11/fitbit/sleep.json": {
+          "sha256": "b762cf47f84045a99ae63cf06f3348aedc9f53aadaaf38681b09b62dfe5f5d4c",
+          "bytes": 524316
+        },
+        "p11/pmsys/wellness.csv": {
+          "sha256": "d2793ccb5ead696090e539a9849b91a170b4e9cd622f9745d50c0925fd73ede8",
+          "bytes": 5319
+        },
+        "p12/fitbit/sleep.json": {
+          "sha256": "8f25b58243a305c2badf0e226db1200d136b91326d606df4319078592dc2aaa1",
+          "bytes": 9948
+        },
+        "p12/pmsys/wellness.csv": {
+          "sha256": "3c5e213a9c4de3a35744a81469ca1ba2db9e1e3f66ec0a0a06161c653cdbf731",
+          "bytes": 4416
+        },
+        "p13/fitbit/sleep.json": {
+          "sha256": "cb9267f657f51693794564e9559f2f0fb1ad742dc90eaec20c308e124c082c69",
+          "bytes": 236105
+        },
+        "p13/pmsys/wellness.csv": {
+          "sha256": "14640f075ac0aa5c0e5deffcc3b888142d9b9d0752d50cb40e968cdd5b18ae16",
+          "bytes": 3900
+        },
+        "p14/fitbit/sleep.json": {
+          "sha256": "7da7f8a05991e2bab3a6adeb222573158b5619d0a53a2f80b28cc2edab38dd30",
+          "bytes": 605040
+        },
+        "p14/pmsys/wellness.csv": {
+          "sha256": "61cfd166d45db134bb27ae1549d2748e18bce4ad0c18137362d3965e3f5152e5",
+          "bytes": 5817
+        },
+        "p15/fitbit/sleep.json": {
+          "sha256": "4f32345095951a4306a90ef90be128c49f1262dc10b3fd8c496e020e040c0fd1",
+          "bytes": 684606
+        },
+        "p15/pmsys/wellness.csv": {
+          "sha256": "d0a06ced1b229e6972c1342f378f518587302f0cc23b71c5f34f816f4d4226ad",
+          "bytes": 4830
+        },
+        "p16/fitbit/sleep.json": {
+          "sha256": "5acf6b34ce75206620da6838d0e2cb94e09b4e4ccb60a700806fbdd8c392a78b",
+          "bytes": 718981
+        },
+        "p16/pmsys/wellness.csv": {
+          "sha256": "991e1ffc3784f744613f42228c2c57de5e082535a536942b5ede9ac8befef082",
+          "bytes": 3665
+        }
+      },
+      "combined_sha256": "22ca3d7c4fd2f78e9f81766db54796bf800351772c2be46c688ddd581fc824aa"
+    },
+    "lifesnaps": {
+      "root": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\data\\raw\\lifesnaps",
+      "available": true,
+      "files": {
+        "daily_fitbit_sema_df_unprocessed.csv": {
+          "sha256": "82c84ee495be4b0ff636a8a44271ffb124e2358d9dd52012b529b897f3d54963",
+          "bytes": 2066609
+        },
+        "hourly_fitbit_sema_df_unprocessed.csv": {
+          "sha256": "99ecc8e2e0a5d7cfd766de835e97aef62b08d1ff767a73185f2d14fed0aed8fd",
+          "bytes": 21137596
+        }
+      },
+      "combined_sha256": "badf511f0a3f64420751f86aed3215abfb3bd4813e2839ccd7e03640d35cb986"
+    },
+    "mmash": {
+      "root": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\data\\raw\\mmash",
+      "available": false,
+      "files": {},
+      "combined_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    }
+  },
+  "settings": {
+    "sources": [
+      "pmdata",
+      "lifesnaps"
+    ],
+    "profile": "smoke",
+    "jobs": 2,
+    "stage_workers": 2,
+    "n_perm": 3,
+    "n_boot": 10,
+    "pm_sims": 2,
+    "life_sims": 2,
+    "life_bound": 1.0
+  },
+  "seeds": {
+    "model": 42,
+    "synthetic": [
+      42,
+      43,
+      44
+    ],
+    "bootstrap": 20240601,
+    "permutation": 0,
+    "pm_power_sim": "1000 + simulation_index",
+    "life_power_sim": "20240601 + 1000 + simulation_index",
+    "power_permutation": "simulation_index",
+    "E8_shuffle": "20240601 + participant_index",
+    "augmentation": "100 + dataset_seed"
+  },
+  "execution_environment": {
+    "MPLBACKEND": "Agg",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "LOKY_MAX_CPU_COUNT": "2",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONUNBUFFERED": "1",
+    "S2S_RESULTS_DIR": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+    "S2S_MODELS_DIR": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\models",
+    "S2S_PROCESSED_DIR": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\processed",
+    "S2S_PMDATA_DIR": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\data\\raw\\pmdata",
+    "S2S_LIFESNAPS_DIR": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\data\\raw\\lifesnaps",
+    "S2S_MMASH_DIR": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\data\\raw\\mmash",
+    "S2S_N_PERM": "3",
+    "S2S_REFIT_N_JOBS": "2",
+    "S2S_NIGHT_END_HOUR": "6",
+    "S2S_NIGHT_START_HOUR": "18",
+    "S2S_PMDATA_NIGHT_FILTER": "true",
+    "S2S_RANDOM_STATE": "42",
+    "S2S_SE_GOOD_THRESHOLD": "85",
+    "S2S_CONFORMAL_ALPHA": "0.10",
+    "S2S_SIGNIFICANCE_ALPHA": "0.05",
+    "S2S_PMDATA_TIMEZONE": "Europe/Oslo",
+    "S2S_PMDATA_STRESS_HIGHER_IS_RELAXED": "true",
+    "S2S_MIN_TIME_IN_BED_MIN": "180",
+    "S2S_HIGH_STRESS_LEVEL": "4",
+    "S2S_BASELINE_HALFLIFE_DAYS": "7",
+    "S2S_SHRINK_K": "7"
+  },
+  "omissions": {
+    "synthetic": "not requested",
+    "mmash": "raw data unavailable"
+  },
+  "stages": {
+    "inventory": {
+      "depends": [],
+      "patterns": [
+        "row_counts.json",
+        "environment_details.json"
+      ],
+      "status": "complete",
+      "started_at": "2026-11-29T17:53:21+00:00",
+      "log": "logs/inventory.txt",
+      "command": [
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source\\scripts\\run_all.py",
+        "--worker",
+        "inventory",
+        "--output",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+        "--settings",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\settings.json"
+      ],
+      "cwd": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source",
+      "artifacts": {
+        "environment_details.json": "79939e79d667ffc7f82b0e72e4b69b5b1e17b3f9878e126687eee8116274801c",
+        "row_counts.json": "d25309ba84e22b66cc6d06b5849b0dcd1a9e08824bfbdad1de13e627aec1db40"
+      },
+      "completed_at": "2026-11-29T17:53:26+00:00"
+    },
+    "lifesnaps_power": {
+      "depends": [
+        "inventory"
+      ],
+      "patterns": [
+        "lifesnaps/E14_power*"
+      ],
+      "status": "complete",
+      "started_at": "2026-11-29T17:53:26+00:00",
+      "log": "logs/lifesnaps_power.txt",
+      "command": [
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source\\scripts\\run_all.py",
+        "--worker",
+        "lifesnaps_power",
+        "--output",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+        "--settings",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\settings.json"
+      ],
+      "cwd": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source",
+      "artifacts": {
+        "lifesnaps/E14_power.csv": "bf04965e45a8ea701ebe022db9c6033f450f5e47515d4b0fc037795996b3c28d",
+        "lifesnaps/E14_power_bound.json": "3477eab126786832f933ca830951341e5d33923e106d42fe4ad6626dd5d36b06",
+        "lifesnaps/E14_power_simulations.csv": "315e899832e5820f9b51662b251bf1bcb13f7c705e5bfd61fe50e598a5de9fc8",
+        "lifesnaps/E14_power_summary.md": "1907cc1e84dbd7eb7b3e60bca3dd88ae96866323ba102bb9d092b69561bb9851"
+      },
+      "completed_at": "2026-11-29T17:53:35+00:00"
+    },
+    "lifesnaps_models": {
+      "depends": [
+        "lifesnaps_power"
+      ],
+      "patterns": [
+        "lifesnaps/*"
+      ],
+      "status": "complete",
+      "started_at": "2026-11-29T17:53:35+00:00",
+      "log": "logs/lifesnaps_models.txt",
+      "command": [
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source\\scripts\\run_all.py",
+        "--worker",
+        "lifesnaps_models",
+        "--output",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+        "--settings",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\settings.json"
+      ],
+      "cwd": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source",
+      "artifacts": {
+        "lifesnaps/E14_oof_predictions.csv": "ac030961431e35573fadc4b283069e5069be634de73a029c4e96d7e38767267b",
+        "lifesnaps/E14_per_participant_mae.csv": "8c3edc4b2982d51dac69df11447678cd50372b2e55c80156f7fab1ddb7daf2e4",
+        "lifesnaps/E14_permutation.csv": "389d32e9c200618e6531ad600f4892361d6eb0eb3f61379d735fd8b61a7d4303",
+        "lifesnaps/E14_power.csv": "bf04965e45a8ea701ebe022db9c6033f450f5e47515d4b0fc037795996b3c28d",
+        "lifesnaps/E14_power_bound.json": "3477eab126786832f933ca830951341e5d33923e106d42fe4ad6626dd5d36b06",
+        "lifesnaps/E14_power_simulations.csv": "315e899832e5820f9b51662b251bf1bcb13f7c705e5bfd61fe50e598a5de9fc8",
+        "lifesnaps/E14_power_summary.md": "1907cc1e84dbd7eb7b3e60bca3dd88ae96866323ba102bb9d092b69561bb9851",
+        "lifesnaps/E14_primary.csv": "d9ade4a5a0b46c1ed283616db70530101d31166240e3d947fb7e4a02035a5828",
+        "lifesnaps/E14_selection_steps.csv": "5c7a1bbc8c4e7517bbd8b4ef89be18d4b62e62d4bb1196b2f646bd51d0d4e9b2",
+        "lifesnaps/E14_sensitivity.csv": "bc52979625a1169449f10518c7a9f7e086c0db0e501dd84e40d17c35fc6ea156",
+        "lifesnaps/E14_summary.md": "f1747b17973afcfc44618c6ce0056e652beb7bff54debf7bc0cae35078399479",
+        "lifesnaps/E14_tost.csv": "a9b1ac48272390f9beae70886985465cebd44fed0486dc60068a5089218260ed",
+        "lifesnaps/meta.json": "0526be461d1fab0247cf5f8e6e1da6d7480ed53e0194564c41ddf9a20fbc6046"
+      },
+      "completed_at": "2026-11-29T17:53:49+00:00"
+    },
+    "pmdata_experiments": {
+      "depends": [
+        "inventory"
+      ],
+      "patterns": [
+        "pmdata/E1_*",
+        "pmdata/E4_*",
+        "pmdata/E5_*",
+        "pmdata/E6_*",
+        "pmdata/E7_*",
+        "pmdata/meta*.json"
+      ],
+      "status": "complete",
+      "started_at": "2026-11-29T17:53:26+00:00",
+      "log": "logs/pmdata_experiments.txt",
+      "command": [
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source\\scripts\\run_all.py",
+        "--worker",
+        "pmdata_experiments",
+        "--output",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+        "--settings",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\settings.json"
+      ],
+      "cwd": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source",
+      "artifacts": {
+        "pmdata/E1_benchmark.csv": "2abbdc2e178b84950458dba719802f58edc066301cb68f13dfee6e99e3801c63",
+        "pmdata/E4_augmentation.csv": "d9ab313c3323082e9eda65bd3e0d01a2768a5344fa6612995f50611fe920d063",
+        "pmdata/E5_permutation_test.csv": "5406a8618ee1cca31be9c997030e4943961b54f057d671d9a6643ec239ef7d71",
+        "pmdata/E6_ensemble_weights.csv": "04c1f01b73258b6d7bda3be27f0db91ce56228a6ad93cfcd8945103ff2b124dd",
+        "pmdata/E6_mixed_effects_slopes.csv": "6c902f8302b0c9be332f8d8caefb469f1471e61a2da04a1b4b58c6a81f561533",
+        "pmdata/E6_model_comparison.csv": "41bd5a250b23b188ebea1e1f2697416a71b3df40a5fa9e65aeb9734523b53a0f",
+        "pmdata/E6_oof_predictions.csv": "7bbff138a26f1698c0b6cc63b5b66882b185a7173dfa9b914f9c8c5698b8a09c",
+        "pmdata/E6_pairwise_tests.csv": "b7ef579e98426efccdc4cef7a1ff483f7c8c8857c97779f3aa107ad6a898a137",
+        "pmdata/E6_per_participant_mae.csv": "a11beedb34cc61ad4989acbc7d32404c8b200b2bd6caa5f1667214b71b0b69b4",
+        "pmdata/E6_summary.md": "1d2629ad58ddd8d9c8e810532f04478f46dfcb81d42ab9366cea502ec4668c66",
+        "pmdata/E7_summary.md": "0c2edb9f6b5872d23a25a137c2c60b253607338250672d735623ad13e5390fb7",
+        "pmdata/E7_weights.csv": "3f724b64189e16a307f54aea2b58aea3661b4fe7890ab1a3b22243226b9cbf13",
+        "pmdata/meta.json": "64736ff58f3170a493c292f9115f49541e10b48568e4f488da9a3ffa87ec963e",
+        "pmdata/meta_E6_E7.json": "9965a9b9fb32cba00d987fd71ccad2fd6da5b57bf839a347183482d6567855eb"
+      },
+      "completed_at": "2026-11-29T17:58:26+00:00"
+    },
+    "pmdata_followups": {
+      "depends": [
+        "pmdata_experiments"
+      ],
+      "patterns": [
+        "pmdata/E8_*",
+        "pmdata/E9_*",
+        "pmdata/E10_*",
+        "pmdata/meta_followups.json"
+      ],
+      "status": "complete",
+      "started_at": "2026-11-29T17:58:26+00:00",
+      "log": "logs/pmdata_followups.txt",
+      "command": [
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source\\scripts\\run_all.py",
+        "--worker",
+        "pmdata_followups",
+        "--output",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+        "--settings",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\settings.json"
+      ],
+      "cwd": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source",
+      "artifacts": {
+        "pmdata/E10_power.csv": "e18798188efeb78dc65e7a0cba3baa1a36fd85ec4159f4dd8f61203701d1124a",
+        "pmdata/E10_simulations.csv": "16d5c24c921297a757ccbb520b168b1e6dcb3912f44bd60037f24b11eb95296f",
+        "pmdata/E10_summary.md": "84003ca15d8431008abd52aeb3842601c105f46ec886ec0e8c54e24d65036bcc",
+        "pmdata/E8_per_participant.csv": "920b18a437cefe870010da88bdc5d1ad07ee52ea5a233a7a498382ff18a7b55c",
+        "pmdata/E8_summary.md": "cd275454e6af4233ce1c5215811d22520c50d7187e874dc26ea6d577e0854141",
+        "pmdata/E9_hours.csv": "38aefa0f683282ca4746f3951caf9c226afd64e24367afbde48b0a617860a50d",
+        "pmdata/E9_hours_by_participant.csv": "31dd21f1026bc50e5a0eded19fc0d8fa127bafb1a9d918795434dfbf4b86e7e5",
+        "pmdata/E9_model_comparison.csv": "75feebfa41259702cd73ac84451b305f43afe5bab249fb581b3bf5244d9150b5",
+        "pmdata/E9_per_participant_mae.csv": "05ddd998c0c39b14e47fd180eb636ba7fd470caa207c673d15e2b2f08697244c",
+        "pmdata/E9_summary.md": "ff7c8a108ff870ecf947532ae0ebe17a61cbafe301ae5b0fd3b2ed0eb67b7fe0",
+        "pmdata/E9_tests.csv": "e358060f383e97fd85a6f0577068a6d288f7a9f571ba726ee25e4592b1f07056",
+        "pmdata/E9_within_person.csv": "2f75bc60c42233b3826fb080c587066b42b642192f044406293cd49ef4e7eac8",
+        "pmdata/meta_followups.json": "e925b51800aba6231a4f52fb0c71ee81418f248fb95474bd92b678098ca885ad"
+      },
+      "completed_at": "2026-11-29T18:00:28+00:00"
+    },
+    "pmdata_timing": {
+      "depends": [
+        "pmdata_followups"
+      ],
+      "patterns": [
+        "pmdata/E11_*",
+        "pmdata/E12_*",
+        "pmdata/meta_timing_audit.json"
+      ],
+      "status": "complete",
+      "started_at": "2026-11-29T18:00:28+00:00",
+      "log": "logs/pmdata_timing.txt",
+      "command": [
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source\\scripts\\run_all.py",
+        "--worker",
+        "pmdata_timing",
+        "--output",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+        "--settings",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\settings.json"
+      ],
+      "cwd": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source",
+      "artifacts": {
+        "pmdata/E11_alignment_comparison.csv": "ebc03fe33dacb2d377d417b1132b1f273f7b3e12e0a0ed03302c28f30976b86c",
+        "pmdata/E11_importance.csv": "81501b8d3f1fe0c4456a8e107d8f4293e15182e1b7af502410ac5914f99cbe06",
+        "pmdata/E11_oof_predictions.csv": "222a76273cb786cfd6109bb9cf56ab074ff17af7b4298449673c46e5ab9d14f6",
+        "pmdata/E11_per_participant_mae.csv": "d5eba959780731dadf6b7d99d58d716f6b688ed0016bd36eccc197fa1ba73925",
+        "pmdata/E11_summary.md": "35dde1e7b9be7e5b6116d6898c0b185a684ec4bdafc175c7e7ff3a69a5726d30",
+        "pmdata/E11_tests.csv": "3a873b00700a5b1f22724181a21a5162b2a3558b2875c6651ee9f2d3ad87bf14",
+        "pmdata/E12_summary.md": "5445896d4bbf7c8cb0db8c13f249b9d3b696d53815dc0f19e435f1fc3f36251d",
+        "pmdata/E12_tost.csv": "952b1d2b3a06fa45c4d2e392538a880ac3a19f5e0fef35aebf2c4a3f44bff470",
+        "pmdata/meta_timing_audit.json": "92dd6bffd2fa52e54e563ede8fecb48a6fa85fb522b881c36ba8b4086989724d"
+      },
+      "completed_at": "2026-11-29T18:02:10+00:00"
+    },
+    "pmdata_explain": {
+      "depends": [
+        "pmdata_experiments"
+      ],
+      "patterns": [
+        "pmdata/SHAP*",
+        "pmdata/whatif_curves.csv",
+        "figures/shap_bar*",
+        "figures/shap_beeswarm*",
+        "figures/shap_mean_abs.csv"
+      ],
+      "status": "complete",
+      "started_at": "2026-11-29T17:58:26+00:00",
+      "log": "logs/pmdata_explain.txt",
+      "command": [
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source\\scripts\\run_all.py",
+        "--worker",
+        "pmdata_explain",
+        "--output",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+        "--settings",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\settings.json"
+      ],
+      "cwd": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source",
+      "artifacts": {
+        "figures/shap_bar_random_forest.pdf": "e6d7a3da738688a498e8bf1cd0d43259a0315be4a134372c9e1e960fbdfd050f",
+        "figures/shap_bar_random_forest.png": "d3cb34dbfc10a56a10e2c57f06c8a300c9fa13eb67ec5ff36578747ed5e70be6",
+        "figures/shap_bar_ridge.pdf": "fe04fdefdbcef02e195ef8057af05f87b4c22b1101b38d98f37e3f05f068795a",
+        "figures/shap_bar_ridge.png": "83ae5d71556e9a7151a7570f08a490b7850ffd17e6e1fd4f782846b764ed4231",
+        "figures/shap_beeswarm_random_forest.pdf": "70fe0812c303aea5a89295e07dda7d878a5b7c17cc928b30550031c221f2c6b2",
+        "figures/shap_beeswarm_random_forest.png": "6484411ab79eeff06788af9e2b564520ba49df08870f86317b41ff4cb52797e9",
+        "figures/shap_beeswarm_ridge.pdf": "774d03e517c9462bafa69c618d9f35802360256e6eb4dd4c165af362204ee730",
+        "figures/shap_beeswarm_ridge.png": "e35950123b59ec910c0a6bbe3b9dc015e4c2c0f422b9f88a605b241ceaa044cb",
+        "figures/shap_mean_abs.csv": "eb1a16ae2303b2102fd25ca1fbe077765ac3ce9a02256d1cc1e215cdc9fe4bbb",
+        "pmdata/SHAP_block_comparison.csv": "bc3c544f0529d417431cd6b5babc5ea7bcf9c3bb6628faa02c8987c47b8f86c9",
+        "pmdata/SHAP_summary.md": "82a8eb18d718f9b5938b07a5fd8fed23bb042c253013b8a0fb63d9867c2ec1d9",
+        "pmdata/whatif_curves.csv": "deb3e459ecdbdfe318fde531c3517f0cfb17f195e3a49e098a91956e9a6c1ed3"
+      },
+      "completed_at": "2026-11-29T17:59:17+00:00"
+    },
+    "pmdata_window10": {
+      "depends": [
+        "pmdata_experiments"
+      ],
+      "patterns": [
+        "pmdata_sensitivity_window_10/*"
+      ],
+      "status": "complete",
+      "started_at": "2026-11-29T17:59:17+00:00",
+      "log": "logs/pmdata_window10.txt",
+      "command": [
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source\\scripts\\run_all.py",
+        "--worker",
+        "pmdata_window10",
+        "--output",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+        "--settings",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\settings.json"
+      ],
+      "cwd": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source",
+      "artifacts": {
+        "pmdata_sensitivity_window_10/E5_permutation_test.csv": "f53a560e5d8d74f7c800a15e8e9ecc820cb2deb3badff2f3fdfef43bf74745a9",
+        "pmdata_sensitivity_window_10/E6_ensemble_weights.csv": "2141986dbf1ec9bb1ab7b87419d727469b4bab57efb2e6f925bd12c906d50068",
+        "pmdata_sensitivity_window_10/E6_mixed_effects_slopes.csv": "1a008076122b6787fa816b4a8c00c9d6a7b0fee8ddf5f71cf21f3cefd232c193",
+        "pmdata_sensitivity_window_10/E6_model_comparison.csv": "6fec2efee6a4aac45451836d51fa94627b0f5449ea785f8e63923b77ab9dcf5b",
+        "pmdata_sensitivity_window_10/E6_oof_predictions.csv": "b8c3d770ed22034bc3cba592bb7c3566504879a37a1871ce41fe842106b59298",
+        "pmdata_sensitivity_window_10/E6_pairwise_tests.csv": "cd9edc70a355937a7116196290d1a0b9a1893ac1ea733dc54c2766db2c709d86",
+        "pmdata_sensitivity_window_10/E6_per_participant_mae.csv": "0690f584199ff2e418486a8f07d4f8d390e22a9c0f4ccbe69b06c3c595f57959",
+        "pmdata_sensitivity_window_10/E6_summary.md": "f8bc66e3e7ca1f1157d96cdcc0e1e05bf17c8ed1249a93f1b025b91d1f4de583",
+        "pmdata_sensitivity_window_10/meta_sensitivity.json": "1a0fd3f8fb1e956ee8a93cc85ff0e6d2318114f3e504c1e3573e15d8643f5c49",
+        "pmdata_sensitivity_window_10/night_filter_log.csv": "d3e5f24b0123b969c5e6d0f6c5ace436c78f0a008251f1b3f1e9dca5fdea0e5f"
+      },
+      "completed_at": "2026-11-29T18:09:02+00:00"
+    },
+    "pmdata_night_log": {
+      "depends": [
+        "pmdata_experiments"
+      ],
+      "patterns": [
+        "pmdata/night_filter_log.csv"
+      ],
+      "status": "complete",
+      "started_at": "2026-11-29T18:02:10+00:00",
+      "log": "logs/pmdata_night_log.txt",
+      "command": [
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source\\scripts\\run_all.py",
+        "--worker",
+        "pmdata_night_log",
+        "--output",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+        "--settings",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\settings.json"
+      ],
+      "cwd": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source",
+      "artifacts": {
+        "pmdata/night_filter_log.csv": "b9f0b515463a00c9f5aa88099559dc5ea2361fd36a3a8e78fc5d8156e8621c87"
+      },
+      "completed_at": "2026-11-29T18:02:42+00:00"
+    },
+    "api_model": {
+      "depends": [
+        "pmdata_experiments"
+      ],
+      "patterns": [
+        "models/*",
+        "last_train_report.json"
+      ],
+      "status": "complete",
+      "started_at": "2026-11-29T18:02:42+00:00",
+      "log": "logs/api_model.txt",
+      "command": [
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source\\scripts\\run_all.py",
+        "--worker",
+        "api_model",
+        "--output",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+        "--settings",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\settings.json"
+      ],
+      "cwd": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source",
+      "artifacts": {
+        "last_train_report.json": "b091568bbe459e153682cba24b1687c8bcd67d3ad0850fd33ccff98884c40cc0",
+        "models/current_model.joblib": "066af4f7d26503775320e5b27a90dd3bad2cf4579777e0c2a6855a9222de49f0"
+      },
+      "completed_at": "2026-11-29T18:03:01+00:00"
+    },
+    "shap_stability": {
+      "depends": [
+        "pmdata_experiments",
+        "lifesnaps_models"
+      ],
+      "patterns": [
+        "revision/*",
+        "figures/shap_stability*"
+      ],
+      "status": "complete",
+      "started_at": "2026-11-29T18:03:01+00:00",
+      "log": "logs/shap_stability.txt",
+      "command": [
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source\\scripts\\run_all.py",
+        "--worker",
+        "shap_stability",
+        "--output",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+        "--settings",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\settings.json"
+      ],
+      "cwd": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source",
+      "artifacts": {
+        "figures/shap_stability_lifesnaps_random_forest.png": "b1ffb33ccd1730f1451a0f19ff59c1a745ffd57391fc2b7c4f7073cedbdc4423",
+        "figures/shap_stability_lifesnaps_ridge.png": "b68267d25ea0ecea27eddf849a77d3c46a45a812379e5bbc42003617693ac490",
+        "figures/shap_stability_random_forest.png": "4b0deda2d37cdf1647ff9fde29efce68251ba39e1f0a1ecc3bdab11006600ac0",
+        "figures/shap_stability_ridge.png": "4af7dd6c378c0ae0085ce0d77cac481536c403a1d92a1c6a94a3526ec846ed3f",
+        "revision/shap_folds_lifesnaps_random_forest.csv": "bfc40f70740145feceab7a1b6324b69fe50f8fe1f9ba8cf703e5dbd19e63431a",
+        "revision/shap_folds_lifesnaps_ridge.csv": "1e951e7cbedc35ede85b05fd74f865e4010e1767c6b725ed6a06da8bd532678d",
+        "revision/shap_folds_random_forest.csv": "6aa3b98ac30fed1dcc18e7db4241d9f5d6a64168afb453229f11c872539c36ae",
+        "revision/shap_folds_ridge.csv": "e3e54df8a9a131d9f3e189bf7c4fd8aee91dccbc607c2d26a541b715c1250464",
+        "revision/shap_stability_kendall.csv": "72c212e38f11aaa77b907625668b193e97ebf8e236ad4b234df9e14a57068931",
+        "revision/shap_stability_summary.csv": "1dbf72ee5d2fc99ae571b7dfce970e1619e90da557c6530a9ca534df3322a397"
+      },
+      "completed_at": "2026-11-29T18:03:44+00:00"
+    },
+    "figures": {
+      "depends": [
+        "lifesnaps_power",
+        "lifesnaps_models",
+        "pmdata_experiments",
+        "pmdata_followups",
+        "pmdata_timing",
+        "pmdata_explain",
+        "pmdata_window10",
+        "pmdata_night_log",
+        "api_model",
+        "shap_stability"
+      ],
+      "patterns": [
+        "figures/fig*"
+      ],
+      "status": "complete",
+      "started_at": "2026-11-29T18:09:02+00:00",
+      "log": "logs/figures.txt",
+      "command": [
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source\\scripts\\run_all.py",
+        "--worker",
+        "figures",
+        "--output",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+        "--settings",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\settings.json"
+      ],
+      "cwd": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source",
+      "artifacts": {
+        "figures/fig1_e6_pmdata_pooled_mae_diff.pdf": "16f588ffb4c2d752ccdaae52f292b7eb547f111b8de1568ed7c0e9353561282c",
+        "figures/fig1_e6_pmdata_pooled_mae_diff.png": "dc7ed863164c5a049ff8bcbc12ca525697149dff05c6c8de2a6fbf7f12f38b6b",
+        "figures/fig1_legacy_per_participant.pdf": "7044cb4d5e8b250e643984209c831112a934d1a8c5b0f2881f0e595e4fa43438",
+        "figures/fig1_legacy_per_participant.png": "91c15ddd1e84fd12d49fc25120763e223699deb96b9d90a85f860be070b273cb",
+        "figures/fig2_best_vs_baseline_paired.pdf": "17f42d5453e009dbed505934e096f7f2b4f9912b22c0ef75d0a35bbd61048844",
+        "figures/fig2_best_vs_baseline_paired.png": "28cbc94f2d8b5bbdef741e861a3c1b6e4e6ad40e95042c4feffee830b6cb6ca8",
+        "figures/fig3_whatif_hgb_vs_monotone.pdf": "0ff7984de7eabc7a62df64e0c46f370012b459dcb8af1cc4fdeb90f13e77b766",
+        "figures/fig3_whatif_hgb_vs_monotone.png": "2be652c5e66440ab708ce5e6714dab71d3c8dd499f58be5ab84d830495c40642",
+        "figures/fig4_e10_power_curve.pdf": "1b6b12d59071328b75b8cfdb991ab91581df83e5eaac6f2e810d53521f7395d4",
+        "figures/fig4_e10_power_curve.png": "307bad8e8832044570beae348af52dc186a2315e9d925d08aeedde5b5e73c31c",
+        "figures/fig5_e9_within_person_slopes.pdf": "19a61e2aed8771bae483ed33c6b71e55c8bfda0430dfd4d7f9d0635742a47cb7",
+        "figures/fig5_e9_within_person_slopes.png": "072ca47cdff8fd22c0199dd895eccdf7145fdadb7e6ef2d32cc3304beeee729d",
+        "figures/fig6_e8_person_slopes.pdf": "1b80e169d5b601e1c82d51b8cac194e6f04f7940bd29a342b4147bc2201aa0d8",
+        "figures/fig6_e8_person_slopes.png": "b391ce97fc5c49260ecfd71e3b44bc29c62cee9b791de33ed65d82ce23e7dccd",
+        "figures/fig7_e9_report_hours.pdf": "d0258174ba61f20e2dd8cbb543c6792abbce90bb9fe7f029e583074a4d9acfdb",
+        "figures/fig7_e9_report_hours.png": "aacb0359062dbb7638964f896a0d70b327120893d91e8c77331a2560a65840ca",
+        "figures/fig9_e11_timing_audit.pdf": "b2c222239dc34b732d281d92c183aa5cccaa84c4cc91a53ead916fbb3e471dbe",
+        "figures/fig9_e11_timing_audit.png": "af0dbd02ede189328fe567ae92d658a103e0565f96a99924cd5a56c747bee1be"
+      },
+      "completed_at": "2026-11-29T18:09:45+00:00"
+    },
+    "summary": {
+      "depends": [
+        "inventory",
+        "lifesnaps_power",
+        "lifesnaps_models",
+        "pmdata_experiments",
+        "pmdata_followups",
+        "pmdata_timing",
+        "pmdata_explain",
+        "pmdata_window10",
+        "pmdata_night_log",
+        "api_model",
+        "shap_stability",
+        "figures"
+      ],
+      "patterns": [
+        "FINAL_SUMMARY.md"
+      ],
+      "status": "complete",
+      "started_at": "2026-11-29T18:09:45+00:00",
+      "log": "logs/summary.txt",
+      "command": [
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\venv\\Scripts\\python.exe",
+        "-B",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source\\scripts\\run_all.py",
+        "--worker",
+        "summary",
+        "--output",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+        "--settings",
+        "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\settings.json"
+      ],
+      "cwd": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514\\source",
+      "artifacts": {
+        "FINAL_SUMMARY.md": "09d0fc24ea085a5c8687f1ebf5eca3200229cfe91337d2d3b5ed5134e3d55a85"
+      },
+      "completed_at": "2026-11-29T18:09:55+00:00"
+    }
+  },
+  "row_counts": {
+    "pmdata": {
+      "daily_calendar_rows": 480,
+      "feature_rows": 455,
+      "labelled_rows": 347,
+      "participants": 6,
+      "sleep_history_rows": 405,
+      "effect_eligible_rows": 343,
+      "rows_per_participant": {
+        "p01": 71,
+        "p02": 50,
+        "p03": 22,
+        "p04": 64,
+        "p05": 65,
+        "p06": 75
+      }
+    },
+    "lifesnaps": {
+      "raw_daily_rows": 763,
+      "raw_hourly_rows": 11347,
+      "participants": 6,
+      "labelled_rows": 284
+    }
+  },
+  "completed_at": "2026-11-29T18:09:55+00:00"
+}

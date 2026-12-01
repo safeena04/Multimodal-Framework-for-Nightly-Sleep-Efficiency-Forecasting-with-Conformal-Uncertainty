@@ -1,0 +1,18 @@
+participant_id  logs_total  eligible  logs_dropped_not_night  kept_logs  nights_with_se_next_before  nights_with_se_next_after
+           p01         155       155                       0        155                         150                        150
+           p02         158       145                       0        145                         141                        141
+           p03          84        77                       0         77                          74                         74
+           p04         188       145                       0        145                         140                        140
+           p05         133       122                       0        122                         117                        117
+           p06         165       153                       1        152                         148                        147
+           p07         161       146                       2        144                         142                        140
+           p08         143       137                       1        136                         133                        132
+           p09         142       140                       4        136                         135                        131
+           p10         103       101                       0        101                          99                         99
+           p11         128       123                       0        123                         119                        119
+           p12           8         5                       4          1                           5                          1
+           p13          57        52                       0         52                          50                         50
+           p14         138       120                       1        119                         116                        115
+           p15         148       146                       0        146                         142                        142
+           p16         153       151                      85         66                         146                         64
+TOTAL {'logs_total': 2064, 'eligible': 1918, 'logs_dropped_not_night': 98, 'kept_logs': 1820, 'nights_with_se_next_before': 1857, 'nights_with_se_next_after': 1762}

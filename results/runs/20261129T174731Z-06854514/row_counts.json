@@ -1,0 +1,24 @@
+{
+  "pmdata": {
+    "daily_calendar_rows": 480,
+    "feature_rows": 455,
+    "labelled_rows": 347,
+    "participants": 6,
+    "sleep_history_rows": 405,
+    "effect_eligible_rows": 343,
+    "rows_per_participant": {
+      "p01": 71,
+      "p02": 50,
+      "p03": 22,
+      "p04": 64,
+      "p05": 65,
+      "p06": 75
+    }
+  },
+  "lifesnaps": {
+    "raw_daily_rows": 763,
+    "raw_hourly_rows": 11347,
+    "participants": 6,
+    "labelled_rows": 284
+  }
+}

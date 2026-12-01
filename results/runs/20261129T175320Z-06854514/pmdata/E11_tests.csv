@@ -1,0 +1,11 @@
+model,comparison,family,mean_mae_diff,ci_lo,ci_hi,wilcoxon_p,p_holm
+ridge,B vs A,primary,-0.01462,-0.06992,0.03161,1.0,1.0
+ridge,C vs A,primary,0.03743,-0.03814,0.13068,0.5625,1.0
+ridge,A vs personal baseline,reference,0.26528,0.02138,0.66201,0.0625,0.125
+ridge,B vs personal baseline,reference,0.25066,0.0534,0.61172,0.03125,0.09375
+ridge,C vs personal baseline,reference,0.30271,0.02773,0.68183,0.09375,0.125
+random_forest,B vs A,secondary,0.02924,0.00488,0.05938,0.09375,0.125
+random_forest,C vs A,secondary,0.06323,0.02079,0.10694,0.0625,0.125
+random_forest,A vs personal baseline,reference,-0.00434,-0.07298,0.0749,1.0,1.0
+random_forest,B vs personal baseline,reference,0.0249,-0.057,0.12771,1.0,1.0
+random_forest,C vs personal baseline,reference,0.05889,-0.00771,0.13046,0.3125,0.9375

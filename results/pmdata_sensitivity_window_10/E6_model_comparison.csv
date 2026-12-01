@@ -1,0 +1,10 @@
+model,n_seeds,mae_mean,mae_std,rmse_mean,rmse_std,r2_mean,r2_std,fold_r2_mean_mean,fold_r2_mean_std,auroc_poor_mean,auroc_poor_std,coverage90_mean,coverage90_std,interval_width_mean,interval_width_std,monotonicity_violation_rate_mean,monotonicity_violation_rate_std,est_gain_minus1_mean,est_gain_minus1_std,runtime_sec_mean,runtime_sec_std,post_hoc,mean_participant_mae,mean_rank
+personal_baseline,1,2.1347,,2.8048,,0.2895,,-0.042,,0.7912,,0.8973,,8.8142,,0.0,,0.0,,0.3543,,False,2.1163,3.4688
+last_night,1,2.8301,,3.7145,,-0.2461,,-0.8361,,0.716,,0.8994,,12.0027,,0.0,,0.0,,0.2768,,False,2.7628,7.8438
+ridge,1,2.1393,,2.8149,,0.2843,,-0.0527,,0.7892,,0.9001,,8.969,,0.4702,,0.0722,,1.0643,,False,2.1154,3.6875
+mixed_effects,1,2.1576,,2.8255,,0.279,,-0.058,,0.7853,,0.9185,,9.6601,,0.5099,,0.0588,,13.8403,,False,2.1247,3.75
+mixed_effects_anchored,1,2.1339,,2.8175,,0.283,,-0.0532,,0.7906,,0.9028,,8.9001,,0.4908,,0.0581,,9.8766,,True,2.1066,
+random_forest,1,2.1555,,2.8224,,0.2806,,-0.0624,,0.7911,,0.9021,,9.0178,,0.9254,,0.0743,,22.4995,,False,2.1205,3.875
+hgb_monotone,1,2.2051,,2.8983,,0.2414,,-0.1039,,0.7584,,0.8987,,9.3233,,0.0,,0.5296,,11.0416,,False,2.1966,5.625
+mlp,1,2.1473,,2.8215,,0.281,,-0.059,,0.7881,,0.9008,,8.9581,,0.7707,,0.0312,,5.8945,,False,2.1247,4.25
+ensemble,1,2.1394,,2.8124,,0.2857,,-0.0494,,0.7873,,0.9062,,8.9488,,0.4018,,0.1611,,174.9033,,False,2.1204,3.5

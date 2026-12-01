@@ -1,0 +1,2 @@
+observed,null_mean,null_sd,p_one_sided,n_perm,permutation_method,holm_p_perm,holm_p_rf
+-0.41279,0.16683,0.2361,1.0,3,within_participant_calendar_circular_shift,1.0,0.125

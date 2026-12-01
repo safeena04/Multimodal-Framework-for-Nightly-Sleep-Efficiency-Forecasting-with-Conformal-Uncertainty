@@ -1,0 +1,61 @@
+{
+  "E6": {
+    "best_mae_model": "personal_baseline",
+    "verdict": "No model is significantly better than personal_baseline; the simplest of the tied models is personal_baseline.",
+    "friedman_p": 0.001303645259575583,
+    "n_participants": 6,
+    "models": [
+      "personal_baseline",
+      "last_night",
+      "ridge",
+      "mixed_effects",
+      "mixed_effects_anchored",
+      "random_forest",
+      "hgb_monotone",
+      "mlp",
+      "ensemble"
+    ],
+    "post_hoc_models": [
+      "mixed_effects_anchored"
+    ],
+    "bootstrap_seed": 20240601,
+    "n_bootstrap": 2000,
+    "ensemble_coverage90": [
+      0.899135446685879
+    ],
+    "runtime_sec": 166.4,
+    "data": {
+      "participants": 6,
+      "days": 347,
+      "labelled_nights": 347,
+      "se_mean": 88.2,
+      "se_sd": 2.99,
+      "stress_mean": 3.13,
+      "poor_se_rate": 0.138
+    }
+  },
+  "E7": {
+    "models": [
+      "ridge",
+      "hgb_monotone",
+      "random_forest"
+    ],
+    "best_e6_learner": "random_forest",
+    "configs": [
+      "default",
+      "ewm_H7",
+      "shrunk_k7",
+      "balanced",
+      "poor_nights_lambda1"
+    ],
+    "halflife_main": 7.0,
+    "shrink_k_main": 7.0,
+    "bootstrap_seed": 20240601,
+    "n_bootstrap": 2000,
+    "n_units": 6,
+    "calibrate": false,
+    "main_helped": [],
+    "main_hurt": [],
+    "runtime_sec": 88.6
+  }
+}

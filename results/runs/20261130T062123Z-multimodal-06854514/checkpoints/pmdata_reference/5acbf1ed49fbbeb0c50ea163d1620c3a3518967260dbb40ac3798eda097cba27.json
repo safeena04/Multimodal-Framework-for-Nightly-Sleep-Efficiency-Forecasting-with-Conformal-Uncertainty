@@ -1,0 +1,1 @@
+{"result": {"participant_id": "p12", "predictions": {"baseline_only": {"ensemble": [87.34096963272822], "random_forest": [87.25225897997518], "ridge": [87.42968028548125]}, "subjective": {"ensemble": [87.40760549925743], "random_forest": [87.40760027027328], "ridge": [87.40761072824158]}}}, "signature": "5acbf1ed49fbbeb0c50ea163d1620c3a3518967260dbb40ac3798eda097cba27"}

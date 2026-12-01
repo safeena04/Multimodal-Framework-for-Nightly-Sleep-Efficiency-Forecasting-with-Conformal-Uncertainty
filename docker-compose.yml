@@ -1,0 +1,24 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      S2S_DB_PATH: /app/data/stress2sleep.db
+      S2S_MODELS_DIR: /app/models
+      S2S_RESULTS_DIR: /app/results
+      S2S_API_KEY: ${S2S_API_KEY:-}
+      S2S_RANDOM_STATE: ${S2S_RANDOM_STATE:-42}
+      FITBIT_CLIENT_ID: ${FITBIT_CLIENT_ID:-}
+      FITBIT_CLIENT_SECRET: ${FITBIT_CLIENT_SECRET:-}
+      FITBIT_ALLOW_LEGACY: ${FITBIT_ALLOW_LEGACY:-false}
+    volumes:
+      - app_data:/app/data
+      - app_models:/app/models
+      - app_results:/app/results
+      - ./data/raw:/app/data/raw:ro
+    restart: unless-stopped
+volumes:
+  app_data:
+  app_models:
+  app_results:

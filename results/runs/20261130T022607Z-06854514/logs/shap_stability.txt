@@ -1,0 +1,40 @@
+
+=== PMData / random_forest: 16 folds (1-143 held-out rows each) ===
+                       label  mean_abs_shap  sd_across_folds  top3_folds  mean_rank
+        Personal SE baseline          0.184            0.116          16      1.562
+Stress z-score (own history)          0.110            0.033          14      2.375
+  Stress vs own past average          0.095            0.043          12      2.938
+  Stress change vs yesterday          0.059            0.030           2      4.500
+          Stress, 3-day mean          0.056            0.049           3      4.812
+            Stress yesterday          0.040            0.020           0      5.625
+                Stress today          0.021            0.019           1      7.062
+Consecutive high-stress days          0.020            0.011           0      7.125
+Kendall's W = 0.724 (chi2 = 81.1, df = 7, p = 8.3e-15; 16 folds x 8 features)
+
+=== PMData / ridge: 16 folds (1-143 held-out rows each) ===
+                       label  mean_abs_shap  sd_across_folds  top3_folds  mean_rank
+  Stress change vs yesterday          0.164            0.118          16      1.812
+        Personal SE baseline          0.125            0.115           9      3.500
+  Stress vs own past average          0.117            0.091          10      3.062
+            Stress yesterday          0.069            0.027           6      3.812
+                Stress today          0.060            0.057           4      4.938
+          Stress, 3-day mean          0.047            0.054           2      6.250
+Stress z-score (own history)          0.034            0.018           0      6.000
+Consecutive high-stress days          0.029            0.054           1      6.625
+Kendall's W = 0.495 (chi2 = 55.4, df = 7, p = 1.2e-09; 16 folds x 8 features)
+
+=== LifeSnaps / random_forest: 31 folds (20-63 held-out rows each) ===
+                       label  mean_abs_shap  sd_across_folds  top3_folds  mean_rank
+        Personal SE baseline          0.253            0.141          31      1.129
+    Tension vs own past mean          0.126            0.060          31      2.097
+Tension share, mean D-3..D-1          0.059            0.023          31      2.774
+      Tension share, day D-1          0.014            0.005           0      4.000
+Kendall's W = 0.873 (chi2 = 81.2, df = 3, p = 1.7e-17; 31 folds x 4 features)
+
+=== LifeSnaps / ridge: 31 folds (20-63 held-out rows each) ===
+                       label  mean_abs_shap  sd_across_folds  top3_folds  mean_rank
+        Personal SE baseline          0.135            0.111          30      2.032
+    Tension vs own past mean          0.115            0.062          31      1.903
+      Tension share, day D-1          0.103            0.045          30      2.129
+Tension share, mean D-3..D-1          0.013            0.012           2      3.935
+Kendall's W = 0.555 (chi2 = 51.6, df = 3, p = 3.7e-11; 31 folds x 4 features)

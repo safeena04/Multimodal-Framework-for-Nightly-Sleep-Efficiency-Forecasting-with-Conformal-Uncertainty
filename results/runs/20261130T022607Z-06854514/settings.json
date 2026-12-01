@@ -1,0 +1,14 @@
+{
+  "sources": [
+    "pmdata",
+    "lifesnaps"
+  ],
+  "profile": "full",
+  "jobs": 8,
+  "stage_workers": 2,
+  "n_perm": 199,
+  "n_boot": 2000,
+  "pm_sims": 20,
+  "life_sims": 40,
+  "life_bound": null
+}

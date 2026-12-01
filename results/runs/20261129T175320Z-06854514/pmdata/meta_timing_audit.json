@@ -1,0 +1,35 @@
+{
+  "E11": {
+    "n_rows": 222,
+    "verdict": {
+      "supported": false,
+      "sentence": "H1 not supported: no later alignment is significantly better than the strict one (a tie)."
+    },
+    "n_boot": 2000,
+    "n_repeats": 10,
+    "runtime_sec": 77.3
+  },
+  "E12": {
+    "estimate": -0.02570383459900875,
+    "boot_mean": -0.1829765434254774,
+    "boot_sd": 0.1971092026843889,
+    "ci90_lo": -0.5248374998688206,
+    "ci90_hi": 0.009327427557645719,
+    "bound": 1.0,
+    "inside_bounds": true,
+    "n_boot": 10,
+    "n_boot_invalid": 0,
+    "tail_fraction_lower": 0.09090909090909091,
+    "tail_fraction_upper": 0.09090909090909091,
+    "tail_fraction_max": 0.09090909090909091,
+    "equivalent": true,
+    "interval_method": "refit_participant_bootstrap",
+    "equivalence_method": "approximate_percentile_bootstrap_check",
+    "fixed_model_ci90_lo": -0.14002262949371902,
+    "fixed_model_ci90_hi": 0.007783160485297667,
+    "n_nights": 343,
+    "n_participants": 6,
+    "e5_estimate_metric": -0.02570383459900875,
+    "bound_source": "smoke-test placeholder, not an inferential bound"
+  }
+}

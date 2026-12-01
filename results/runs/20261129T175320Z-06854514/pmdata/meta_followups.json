@@ -1,0 +1,46 @@
+{
+  "E8": {
+    "label": "Exploratory follow-up (not part of the pre-specified analysis plan)",
+    "n_perm": 10000,
+    "runtime_sec": 2.6,
+    "mixed_structure": "slope",
+    "low_variation_sd": 0.5
+  },
+  "E9": {
+    "label": "Exploratory follow-up (not part of the pre-specified analysis plan)",
+    "runtime_sec": 11.9,
+    "timezone": "Europe/Oslo"
+  },
+  "E10": {
+    "label": "Exploratory follow-up (not part of the pre-specified analysis plan)",
+    "n_sims": 2,
+    "n_perm": 3,
+    "calibrated_cfg": {
+      "n_participants": 6,
+      "n_days": 80,
+      "effect_scale": 1.0,
+      "effect_shape": "linear",
+      "beta_within": 0.01069796715789463,
+      "beta_between": 0.0,
+      "beta_carry": 0.0,
+      "stress_pop_mean": 3.126126352646848,
+      "stress_person_sd": 0.31053583634531756,
+      "stress_within_sd": 0.6895407350202901,
+      "stress_ar": 0.22064273313773922,
+      "weekday_bump": 0.25,
+      "se_pop_mean": 88.01265369418394,
+      "se_person_sd": 1.6360577716282305,
+      "night_noise_sd": 0.21832027736667198,
+      "night_ar": 0.25,
+      "tib_mean": 470.0,
+      "tib_sd": 40.0,
+      "weekend_tib_bonus": 30.0,
+      "latency_share": 0.3,
+      "missing_day_rate": 0.12,
+      "missing_night_rate": 0.08,
+      "start_date": "2019-11-01",
+      "seed": 42
+    },
+    "runtime_sec": 90.3
+  }
+}

@@ -1,0 +1,9 @@
+Simulation checkpoints: 0 cached, 16 pending
+[Parallel(n_jobs=12)]: Using backend LokyBackend with 12 concurrent workers.
+[Parallel(n_jobs=12)]: Done   3 out of  16 | elapsed:   24.4s remaining:  1.8min
+[Parallel(n_jobs=12)]: Done   5 out of  16 | elapsed:   24.4s remaining:   53.9s
+[Parallel(n_jobs=12)]: Done   7 out of  16 | elapsed:   24.5s remaining:   31.5s
+[Parallel(n_jobs=12)]: Done   9 out of  16 | elapsed:   24.5s remaining:   19.1s
+[Parallel(n_jobs=12)]: Done  11 out of  16 | elapsed:   24.6s remaining:   11.1s
+[Parallel(n_jobs=12)]: Done  13 out of  16 | elapsed:   25.6s remaining:    5.8s
+[Parallel(n_jobs=12)]: Done  16 out of  16 | elapsed:   25.6s finished

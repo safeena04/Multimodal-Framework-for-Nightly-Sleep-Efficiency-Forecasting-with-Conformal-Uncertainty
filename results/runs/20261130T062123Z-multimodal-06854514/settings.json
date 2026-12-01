@@ -1,0 +1,11 @@
+{
+  "profile": "full",
+  "jobs": 12,
+  "n_boot": 2000,
+  "n_perm": 199,
+  "trees": 64,
+  "depth": 6,
+  "min_nights": 20,
+  "background": 32,
+  "seed": 42
+}

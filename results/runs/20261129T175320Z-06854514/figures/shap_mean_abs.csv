@@ -1,0 +1,21 @@
+model,feature,label,block,mean_abs_shap,is_missing_indicator,share_of_total,rank
+random_forest,se_baseline,Personal SE baseline,personal_se_baseline,0.27501,False,0.43617,1
+random_forest,stress_z,Stress z-score (own history),today_stress_features,0.166,False,0.26328,2
+random_forest,stress_dev,Stress vs own past average,today_stress_features,0.1004,False,0.15924,3
+random_forest,stress_delta,Stress change vs yesterday,today_stress_features,0.03705,False,0.05876,4
+random_forest,stress_roll3,"Stress, 3-day mean",today_stress_features,0.01566,False,0.02484,5
+random_forest,missingindicator_stress_lag1,missing: Stress yesterday,yesterday_stress,0.01121,True,0.01777,6
+random_forest,stress_streak,Consecutive high-stress days,today_stress_features,0.007,False,0.01111,7
+random_forest,stress,Stress today,today_stress_features,0.00626,False,0.00993,8
+random_forest,missingindicator_stress_delta,missing: Stress change vs yesterday,today_stress_features,0.00598,True,0.00949,9
+random_forest,stress_lag1,Stress yesterday,yesterday_stress,0.00594,False,0.00942,10
+ridge,se_baseline,Personal SE baseline,personal_se_baseline,0.35691,False,0.30654,1
+ridge,stress_dev,Stress vs own past average,today_stress_features,0.29744,False,0.25546,2
+ridge,stress,Stress today,today_stress_features,0.1876,False,0.16112,3
+ridge,stress_lag1,Stress yesterday,yesterday_stress,0.13627,False,0.11704,4
+ridge,stress_roll3,"Stress, 3-day mean",today_stress_features,0.07763,False,0.06667,5
+ridge,stress_delta,Stress change vs yesterday,today_stress_features,0.03902,False,0.03351,6
+ridge,stress_z,Stress z-score (own history),today_stress_features,0.0234,False,0.0201,7
+ridge,missingindicator_stress_delta,missing: Stress change vs yesterday,today_stress_features,0.02068,True,0.01776,8
+ridge,missingindicator_stress_lag1,missing: Stress yesterday,yesterday_stress,0.02068,True,0.01776,9
+ridge,stress_streak,Consecutive high-stress days,today_stress_features,0.0047,False,0.00404,10

@@ -1,0 +1,11 @@
+target_gain,sim,effect_scale,realised_true_gain,observed_gain,null_mean_gain,null_sd_gain,excess_gain,p_value,n_perm,permutation_method,detected
+0.0,0,0.0,0.0,-0.0078,-0.0674,0.2295,0.0596,0.5,3,within_participant_calendar_circular_shift,False
+0.0,1,0.0,0.0,0.3069,0.0281,0.1976,0.2788,0.25,3,within_participant_calendar_circular_shift,False
+0.25,0,0.1383,0.2563,0.2603,-0.057,0.2223,0.3173,0.25,3,within_participant_calendar_circular_shift,False
+0.25,1,0.1383,0.262,0.5593,0.0171,0.206,0.5422,0.25,3,within_participant_calendar_circular_shift,False
+0.5,0,0.279,0.5122,0.5342,-0.0465,0.2164,0.5808,0.25,3,within_participant_calendar_circular_shift,False
+0.5,1,0.279,0.5237,0.8164,0.0062,0.2162,0.8102,0.25,3,within_participant_calendar_circular_shift,False
+1.0,0,0.5673,1.0218,1.0991,-0.0256,0.2102,1.1246,0.25,3,within_participant_calendar_circular_shift,False
+1.0,1,0.5673,1.0453,1.3445,-0.0154,0.2418,1.3599,0.25,3,within_participant_calendar_circular_shift,False
+1.5,0,0.8648,1.5296,1.6894,-0.0046,0.2128,1.694,0.25,3,within_participant_calendar_circular_shift,False
+1.5,1,0.8648,1.5656,1.8941,-0.0369,0.2739,1.931,0.25,3,within_participant_calendar_circular_shift,False

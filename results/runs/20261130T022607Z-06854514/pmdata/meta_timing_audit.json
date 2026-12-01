@@ -1,0 +1,35 @@
+{
+  "E11": {
+    "n_rows": 878,
+    "verdict": {
+      "supported": false,
+      "sentence": "H1 not supported: no later alignment is significantly better than the strict one (a tie)."
+    },
+    "n_boot": 2000,
+    "n_repeats": 10,
+    "runtime_sec": 321.6
+  },
+  "E12": {
+    "estimate": -0.025845237936941386,
+    "boot_mean": -0.0013245361261710574,
+    "boot_sd": 0.16421661434776827,
+    "ci90_lo": -0.24387084726016084,
+    "ci90_hi": 0.2750847282769431,
+    "bound": 0.5,
+    "inside_bounds": true,
+    "n_boot": 2000,
+    "n_boot_invalid": 0,
+    "tail_fraction_lower": 0.001999000499750125,
+    "tail_fraction_upper": 0.00399800099950025,
+    "tail_fraction_max": 0.00399800099950025,
+    "equivalent": true,
+    "interval_method": "refit_participant_bootstrap",
+    "equivalence_method": "approximate_percentile_bootstrap_check",
+    "fixed_model_ci90_lo": -0.08303926625216933,
+    "fixed_model_ci90_hi": 0.048877485819296324,
+    "n_nights": 1394,
+    "n_participants": 16,
+    "e5_estimate_metric": -0.025845237936941386,
+    "bound_source": "current-run E10 simulated 80% detectability grid; not scientific/clinical meaningfulness"
+  }
+}

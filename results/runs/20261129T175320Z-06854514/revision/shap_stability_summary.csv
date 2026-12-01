@@ -1,0 +1,25 @@
+dataset,model,feature,label,mean_abs_shap,sd_across_folds,min_over_folds,max_over_folds,top3_folds,n_folds,mean_rank,top3_share
+PMData,random_forest,se_baseline,Personal SE baseline,0.269095,0.183642,0.113348,0.613994,6,6,1.5,1.0
+PMData,random_forest,stress_z,Stress z-score (own history),0.18234,0.069966,0.092697,0.267481,6,6,1.833333,1.0
+PMData,random_forest,stress_dev,Stress vs own past average,0.110093,0.043395,0.053341,0.165163,6,6,2.666667,1.0
+PMData,random_forest,stress_delta,Stress change vs yesterday,0.033328,0.006522,0.023257,0.042495,0,6,4.166667,0.0
+PMData,random_forest,stress_roll3,"Stress, 3-day mean",0.021561,0.009566,0.007755,0.030235,0,6,5.5,0.0
+PMData,random_forest,stress_lag1,Stress yesterday,0.012052,0.008269,0.002981,0.025835,0,6,6.166667,0.0
+PMData,random_forest,stress_streak,Consecutive high-stress days,0.008149,0.003408,0.002458,0.01243,0,6,6.833333,0.0
+PMData,random_forest,stress,Stress today,0.00699,0.002582,0.003922,0.0104,0,6,7.333333,0.0
+PMData,ridge,se_baseline,Personal SE baseline,0.54442,0.519901,0.090312,1.552091,6,6,1.5,1.0
+PMData,ridge,stress_dev,Stress vs own past average,0.306424,0.299315,0.043251,0.825597,4,6,2.5,0.666667
+PMData,ridge,stress,Stress today,0.274194,0.309277,0.038928,0.80902,2,6,3.833333,0.333333
+PMData,ridge,stress_lag1,Stress yesterday,0.189629,0.16784,0.031564,0.493134,3,6,4.0,0.5
+PMData,ridge,stress_roll3,"Stress, 3-day mean",0.138539,0.137121,0.021906,0.353408,1,6,5.0,0.166667
+PMData,ridge,stress_delta,Stress change vs yesterday,0.094489,0.043806,0.045656,0.167195,1,6,5.166667,0.166667
+PMData,ridge,stress_z,Stress z-score (own history),0.063319,0.067022,0.001796,0.146257,1,6,6.5,0.166667
+PMData,ridge,stress_streak,Consecutive high-stress days,0.021031,0.01857,0.003054,0.052134,0,6,7.5,0.0
+LifeSnaps,random_forest,_baseline,Personal SE baseline,0.195587,0.13748,0.109203,0.46924,6,6,1.666667,1.0
+LifeSnaps,random_forest,tdev,Tension vs own past mean,0.178448,0.067322,0.081287,0.283887,6,6,1.666667,1.0
+LifeSnaps,random_forest,t3,"Tension share, mean D-3..D-1",0.078711,0.038976,0.027725,0.14329,5,6,2.833333,0.833333
+LifeSnaps,random_forest,t1,"Tension share, day D-1",0.021604,0.019556,0.005575,0.047234,1,6,3.833333,0.166667
+LifeSnaps,ridge,tdev,Tension vs own past mean,0.45,0.287167,0.091701,0.914309,6,6,1.666667,1.0
+LifeSnaps,ridge,t1,"Tension share, day D-1",0.267172,0.231954,0.10228,0.700714,4,6,2.5,0.666667
+LifeSnaps,ridge,t3,"Tension share, mean D-3..D-1",0.217867,0.089717,0.114315,0.364202,5,6,2.666667,0.833333
+LifeSnaps,ridge,_baseline,Personal SE baseline,0.161607,0.14695,0.000982,0.354508,3,6,3.166667,0.5

@@ -1,0 +1,116 @@
+{
+  "source": "pmdata",
+  "data": {
+    "participants": 6,
+    "days": 347,
+    "labelled_nights": 347,
+    "se_mean": 88.2,
+    "se_sd": 2.99,
+    "stress_mean": 3.13,
+    "poor_se_rate": 0.138
+  },
+  "augment_ratio": 0.0,
+  "participant_held_out": {
+    "n": 347,
+    "mae": 2.16,
+    "rmse": 2.8069,
+    "r2": 0.1144,
+    "spearman": 0.3432,
+    "poor_rate": 0.1383,
+    "auroc_poor": 0.7158,
+    "bal_acc_poor": 0.5,
+    "coverage90": 0.9193,
+    "interval_width": 9.917,
+    "fold_r2_mean": -0.2216,
+    "n_folds": 6,
+    "monotonicity_violation_rate": 0.3689,
+    "est_gain_minus1": -0.0257
+  },
+  "baselines_participant_held_out": {
+    "personal_baseline": {
+      "n": 347,
+      "mae": 2.0544,
+      "rmse": 2.705,
+      "r2": 0.1776,
+      "spearman": 0.4078,
+      "poor_rate": 0.1383,
+      "auroc_poor": 0.7229,
+      "bal_acc_poor": 0.5175,
+      "coverage90": 0.9078,
+      "interval_width": 9.473,
+      "fold_r2_mean": -0.1185,
+      "n_folds": 6,
+      "monotonicity_violation_rate": 0.0,
+      "est_gain_minus1": 0.0
+    },
+    "last_night": {
+      "n": 347,
+      "mae": 2.8079,
+      "rmse": 3.681,
+      "r2": -0.523,
+      "spearman": 0.2816,
+      "poor_rate": 0.1383,
+      "auroc_poor": 0.6498,
+      "bal_acc_poor": 0.5544,
+      "coverage90": 0.9049,
+      "interval_width": 12.6748,
+      "fold_r2_mean": -1.0694,
+      "n_folds": 6,
+      "monotonicity_violation_rate": 0.0,
+      "est_gain_minus1": 0.0
+    }
+  },
+  "temporal_split": {
+    "n": 102,
+    "mae": 2.0088,
+    "rmse": 2.5731,
+    "r2": 0.2598,
+    "spearman": 0.4708,
+    "poor_rate": 0.1667,
+    "auroc_poor": 0.8256,
+    "bal_acc_poor": 0.5,
+    "coverage90": 0.9314,
+    "interval_width": 9.847,
+    "monotonicity_violation_rate": 0.3922
+  },
+  "model": {
+    "kind": "ridge",
+    "feature_set": "stress_baseline",
+    "anchor_baseline": true,
+    "baseline_mode": "expanding",
+    "sample_weighting": "none",
+    "poor_weight": 1.0,
+    "shrink_k": null,
+    "weight_notes": [],
+    "features": [
+      "stress",
+      "stress_roll3",
+      "stress_delta",
+      "stress_dev",
+      "stress_z",
+      "stress_streak",
+      "stress_lag1",
+      "se_baseline"
+    ],
+    "train_mean_se": 88.197,
+    "conformal_q90": 4.743,
+    "n_calibration_residuals": 347
+  },
+  "importance_in_sample": {
+    "today_stress_features": {
+      "mae_increase": 0.028,
+      "sd": 0.0107
+    },
+    "yesterday_stress": {
+      "mae_increase": 0.0217,
+      "sd": 0.0103
+    },
+    "personal_se_baseline": {
+      "mae_increase": 0.4798,
+      "sd": 0.0553
+    }
+  },
+  "run_directory": "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261129T175320Z-06854514",
+  "run_id": "20261129T175320Z-06854514",
+  "saved_at": "2026-11-29T18:03:01+00:00"
+}

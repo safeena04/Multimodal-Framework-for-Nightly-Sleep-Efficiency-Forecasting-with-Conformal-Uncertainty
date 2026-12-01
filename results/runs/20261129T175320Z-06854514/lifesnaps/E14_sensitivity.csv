@@ -1,0 +1,6 @@
+analysis,participants,nights,diff vs baseline,95% CI,Wilcoxon p,effect,90% CI lo,90% CI hi,equivalent
+primary (reference),6,284,0.04078,+0.027 to +0.090,0.15625,-0.41279,-1.11568,0.1258,False
+analysis set >= 10 nights,6,284,0.04078,+0.027 to +0.090,0.15625,-0.41279,-1.11568,0.1258,False
+Fitbit sleep_efficiency as outcome,6,284,0.05802,-0.013 to +0.065,0.4375,-0.86148,-1.22318,-0.35812,False
+any tense answer (max) as input,6,284,0.0592,+0.035 to +0.115,0.09375,-0.33893,-0.84534,0.00974,True
+"same-day answers (AUDIT, after the night)",6,284,0.06812,+0.048 to +0.095,0.09375,0.06907,-1.6758,0.27604,False

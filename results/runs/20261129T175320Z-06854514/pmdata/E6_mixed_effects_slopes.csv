@@ -1,0 +1,13 @@
+model,post_hoc,seed,held_out,re_structure,intercept_sd,slope_sd_per_stress_level,slope_sd_std_units,intercept_slope_corr,baseline_coef
+mixed_effects,False,0,p06,slope,3.86,0.3108,0.2101,1.0,-2.0885
+mixed_effects,False,0,p01,slope,3.5375,0.3313,0.2565,0.8659,-1.7602
+mixed_effects,False,0,p05,slope,2.9804,0.2058,0.1351,1.0,-1.699
+mixed_effects,False,0,p04,slope,2.0995,0.4959,0.3085,-0.9998,-1.6695
+mixed_effects,False,0,p02,slope,2.3108,0.2796,0.2124,1.0,-1.3918
+mixed_effects,False,0,p03,slope,3.6313,0.2701,0.1953,0.8485,-1.7175
+mixed_effects_anchored,True,0,p06,slope,0.0002,0.0001,0.0001,0.9068,
+mixed_effects_anchored,True,0,p01,slope,0.0,0.0,0.0,-0.2705,
+mixed_effects_anchored,True,0,p05,slope,0.0013,0.1764,0.1158,0.2831,
+mixed_effects_anchored,True,0,p04,slope,0.0,0.0001,0.0,0.0429,
+mixed_effects_anchored,True,0,p02,slope,0.0001,0.0001,0.0001,-0.8444,
+mixed_effects_anchored,True,0,p03,slope,0.0007,0.0002,0.0001,0.9766,

@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "C:\30 papers\Stress2Sleep\stress2sleep\results\runs\20261129T174731Z-06854514\source\scripts\run_all.py", line 500, in <module>
+    main()
+  File "C:\30 papers\Stress2Sleep\stress2sleep\results\runs\20261129T174731Z-06854514\source\scripts\run_all.py", line 431, in main
+    execute_worker(args.worker, args.output.resolve(), json.loads(args.settings.read_text()))
+  File "C:\30 papers\Stress2Sleep\stress2sleep\results\runs\20261129T174731Z-06854514\source\scripts\run_all.py", line 208, in execute_worker
+    load_script("run_lifesnaps").stage_models(output / "lifesnaps", config.LIFESNAPS_DIR, settings["life_bound"], n_perm, n_boot)
+  File "C:\30 papers\Stress2Sleep\stress2sleep\results\runs\20261129T174731Z-06854514\source\scripts\run_lifesnaps.py", line 66, in stage_models
+    bound_doc, bound_source = resolve_bound(out, bound)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\results\runs\20261129T174731Z-06854514\source\scripts\run_lifesnaps.py", line 36, in resolve_bound
+    raise ValueError("Power simulation did not identify a finite detectability bound; extend the grid or specify --bound")
+ValueError: Power simulation did not identify a finite detectability bound; extend the grid or specify --bound

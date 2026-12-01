@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+!.env.example
+venv
+.venv
+data
+models
+results
+__pycache__
+**/__pycache__
+.pytest_cache
+.codex
+.agents
+tests
+*.log

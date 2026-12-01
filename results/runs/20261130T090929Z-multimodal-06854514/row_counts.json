@@ -1,0 +1,45 @@
+{
+  "lifesnaps": {
+    "quality": {
+      "rmssd_zeros_masked": 30,
+      "nremhr_zeros_masked": 31,
+      "full_sleep_breathing_rate_zeros_masked": 78,
+      "nonwear_sedentary_masked": 2193
+    },
+    "deduplication": {
+      "raw_rows": 159508,
+      "exact_duplicate_rows_dropped": 69,
+      "additional_duplicate_keys_collapsed": 1,
+      "clean_rows": 159438,
+      "excluded_hour0_daily_zone_fields": [
+        "minutes_in_default_zone_1",
+        "minutes_below_default_zone_1",
+        "minutes_in_default_zone_2",
+        "minutes_in_default_zone_3"
+      ]
+    },
+    "calendar_rows": 7974,
+    "participants": 71,
+    "target_date": "night ending D",
+    "hourly_input_date": "D-1",
+    "daily_summary_input_date": "D-2",
+    "behavioral_hours": [
+      0,
+      19
+    ],
+    "physiological_and_subjective_hours": [
+      9,
+      19
+    ],
+    "minimum_hourly_coverage_filter": null,
+    "hourly_timezone": "dataset wall clock; offset unavailable",
+    "cohort_rows": 3297,
+    "cohort_participants": 54,
+    "min_nights": 20,
+    "cohort_rule": "eligible sleep outcome, >=1 prior sleep and minimum nights; no modality-completeness restriction"
+  },
+  "pmdata_reference": {
+    "rows": 1406,
+    "participants": 16
+  }
+}

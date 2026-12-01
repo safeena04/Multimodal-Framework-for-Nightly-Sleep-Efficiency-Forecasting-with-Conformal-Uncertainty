@@ -1,0 +1,7 @@
+model,block,shap_block_mean_abs,permutation_mae_increase,permutation_sd,shap_block_mean_abs_with_anchor,shap_for_ranking,rank_shap,rank_permutation
+random_forest,personal_se_baseline,0.1886,0.96853,0.03835,1.53422,1.53422,1,1
+random_forest,today_stress_features,0.24917,0.12817,0.00663,,0.24917,2,2
+random_forest,yesterday_stress,0.04659,0.01665,0.00397,,0.04659,3,3
+ridge,personal_se_baseline,0.13147,0.87829,0.03433,1.51725,1.51725,1,1
+ridge,today_stress_features,0.18133,0.01223,0.0048,,0.18133,2,2
+ridge,yesterday_stress,0.04615,0.00163,0.00077,,0.04615,3,3

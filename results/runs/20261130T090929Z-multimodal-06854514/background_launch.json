@@ -1,0 +1,7 @@
+{
+    "launched_at_utc":  "2026-11-30T10:06:02.3751502Z",
+    "stdout":  "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261130T090929Z-multimodal-06854514\\logs\\background_20261130T100602Z_stdout.txt",
+    "stderr":  "C:\\30 papers\\Stress2Sleep\\stress2sleep\\results\\runs\\20261130T090929Z-multimodal-06854514\\logs\\background_20261130T100602Z_stderr.txt",
+    "command":  "python -B scripts/run_multimodal_ablation.py --resume results/runs/20261130T090929Z-multimodal-06854514",
+    "process_id":  18408
+}

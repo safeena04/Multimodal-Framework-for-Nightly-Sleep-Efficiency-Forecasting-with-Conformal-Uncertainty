@@ -1,0 +1,2 @@
+estimate,boot_mean,boot_sd,ci90_lo,ci90_hi,bound,inside_bounds,n_boot,n_boot_invalid,tail_fraction_lower,tail_fraction_upper,tail_fraction_max,equivalent,interval_method,equivalence_method,fixed_model_ci90_lo,fixed_model_ci90_hi,n_nights,n_participants
+0.03194,0.04974,0.225,-0.32611,0.41215,0.8,True,2000,0,0.001,0.001,0.001,True,refit_participant_bootstrap,approximate_percentile_bootstrap_check,0.01742,0.04802,1447,31

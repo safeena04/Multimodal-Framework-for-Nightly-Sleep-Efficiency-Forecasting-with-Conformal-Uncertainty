@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\30 papers\Stress2Sleep\stress2sleep\scripts\run_multimodal_ablation.py", line 271, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\scripts\run_multimodal_ablation.py", line 259, in main
+    raise RuntimeError(name+' failed; see '+rec['log'])
+RuntimeError: shap failed; see logs/shap.txt

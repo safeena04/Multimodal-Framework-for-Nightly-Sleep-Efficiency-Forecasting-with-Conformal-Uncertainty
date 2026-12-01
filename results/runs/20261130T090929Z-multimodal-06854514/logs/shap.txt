@@ -1,0 +1,70 @@
+Simulation checkpoints: 0 cached, 54 pending
+[Parallel(n_jobs=12)]: Using backend LokyBackend with 12 concurrent workers.
+[Parallel(n_jobs=12)]: Done   1 tasks      | elapsed:   13.4s
+[Parallel(n_jobs=12)]: Done   8 tasks      | elapsed:   13.5s
+joblib.externals.loky.process_executor._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\joblib\externals\loky\process_executor.py", line 490, in _process_worker
+    r = call_item()
+        ^^^^^^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\joblib\externals\loky\process_executor.py", line 291, in __call__
+    return self.fn(*self.args, **self.kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\joblib\parallel.py", line 607, in __call__
+    return [func(*args, **kwargs) for func, args, kwargs in self.items]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\joblib\parallel.py", line 607, in <listcomp>
+    return [func(*args, **kwargs) for func, args, kwargs in self.items]
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\results\runs\20261130T090929Z-multimodal-06854514\source\app\checkpoints.py", line 20, in _compute
+    result = function(*args)
+             ^^^^^^^^^^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\results\runs\20261130T090929Z-multimodal-06854514\source\app\multimodal.py", line 249, in shap_task
+    return explain_fold(frame[frame.participant_id.ne(pid)],frame[frame.participant_id.eq(pid)],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\results\runs\20261130T090929Z-multimodal-06854514\source\app\multimodal.py", line 222, in explain_fold
+    'random_forest':np.asarray(tree.shap_values(te_imp,check_additivity=True))}
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\shap\explainers\_tree.py", line 711, in shap_values
+    self.assert_additivity(out, self.model.predict(X))  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\shap\explainers\_tree.py", line 903, in assert_additivity
+    check_sum(self.expected_value + phi.sum(-1), model_output)
+  File "C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\shap\explainers\_tree.py", line 897, in check_sum
+    raise ExplainerError(err_msg)
+shap.utils._exceptions.ExplainerError: Additivity check failed in TreeExplainer! Please ensure the data matrix you passed to the explainer is the same shape that the model was trained on. If your data shape is correct then please report this on GitHub. This check failed because for one of the samples the sum of the SHAP values was 0.972586, while the model output was 1.006275. If this difference is acceptable you can set check_additivity=False to disable this check.
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\30 papers\Stress2Sleep\stress2sleep\results\runs\20261130T090929Z-multimodal-06854514\source\scripts\run_multimodal_ablation.py", line 271, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\results\runs\20261130T090929Z-multimodal-06854514\source\scripts\run_multimodal_ablation.py", line 195, in main
+    stage(args.worker,output,json.loads((output/'settings.json').read_text()))
+  File "C:\30 papers\Stress2Sleep\stress2sleep\results\runs\20261130T090929Z-multimodal-06854514\source\scripts\run_multimodal_ablation.py", line 113, in stage
+    result=tasks(M.shap_task,[(cohort_path,pid,*args,settings['background']) for pid in sorted(frame.participant_id.unique())])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\results\runs\20261130T090929Z-multimodal-06854514\source\scripts\run_multimodal_ablation.py", line 91, in tasks
+    return checkpointed_map(fn,arguments,directory=output/'checkpoints'/name,n_jobs=jobs,verbose=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\results\runs\20261130T090929Z-multimodal-06854514\source\app\checkpoints.py", line 60, in checkpointed_map
+    computed = Parallel(n_jobs=n_jobs, verbose=10 if verbose else 0)(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\joblib\parallel.py", line 2098, in __call__
+    return output if self.return_generator else list(output)
+                                                ^^^^^^^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\joblib\parallel.py", line 1704, in _get_outputs
+    yield from self._retrieve()
+  File "C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\joblib\parallel.py", line 1806, in _retrieve
+    self._raise_error_fast()
+  File "C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\joblib\parallel.py", line 1885, in _raise_error_fast
+    error_job.get_result(self.timeout)
+  File "C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\joblib\parallel.py", line 780, in get_result
+    return self._return_or_raise()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\joblib\parallel.py", line 795, in _return_or_raise
+    raise self._result
+shap.utils._exceptions.ExplainerError: Additivity check failed in TreeExplainer! Please ensure the data matrix you passed to the explainer is the same shape that the model was trained on. If your data shape is correct then please report this on GitHub. This check failed because for one of the samples the sum of the SHAP values was 0.972586, while the model output was 1.006275. If this difference is acceptable you can set check_additivity=False to disable this check.

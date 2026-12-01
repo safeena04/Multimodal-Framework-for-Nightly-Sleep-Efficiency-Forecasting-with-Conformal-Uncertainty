@@ -1,0 +1,35 @@
+Exit code: 0
+Full-suite command: python -B -m pytest -q
+Environment: LOKY_MAX_CPU_COUNT=1, OMP_NUM_THREADS=1, MKL_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1
+Completion output:
+.                                                         [100%]
+============================== warnings summary ===============================
+venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_multimodal.py::test_heldout_shap_includes_offset_and_ensemble_additivity
+  C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\shap\plots\colors\_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.
+    red_blue.set_bad(gray_rgb.tolist(), 1.0)
+
+tests/test_multimodal.py::test_heldout_shap_includes_offset_and_ensemble_additivity
+  C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\shap\plots\colors\_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.
+    red_blue.set_over(gray_rgb.tolist(), 1.0)
+
+tests/test_multimodal.py::test_heldout_shap_includes_offset_and_ensemble_additivity
+  C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\shap\plots\colors\_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.
+    red_blue.set_under(gray_rgb.tolist(), 1.0)  # "under" is incorrectly used instead of "bad" in the scatter plot
+
+tests/test_ridge_effects.py::test_array_preprocessing_matches_sklearn_including_dropped_empty_features
+tests/test_ridge_effects.py::test_array_preprocessing_matches_sklearn_including_dropped_empty_features
+  C:\30 papers\Stress2Sleep\stress2sleep\venv\Lib\site-packages\sklearn\impute\_base.py:647: UserWarning: Skipping features without any observed values: [3]. At least one non-missing value is needed for imputation with strategy='median'.
+    warnings.warn(
+
+tests/test_ridge_effects.py::test_pmdata_contrasts_match_full_cv_with_missing_history_and_clipping[False]
+tests/test_ridge_effects.py::test_pmdata_contrasts_match_full_cv_with_missing_history_and_clipping[True]
+  C:\30 papers\Stress2Sleep\stress2sleep\app\evaluation.py:34: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+    "spearman": _safe(lambda a, b: spearmanr(a, b).statistic, y, p),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+230 passed, 2 skipped, 8 warnings in 3408.46s (0:56:48)
+

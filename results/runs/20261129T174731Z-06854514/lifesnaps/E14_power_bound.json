@@ -1,0 +1,9 @@
+{
+  "bound": null,
+  "beta_exact": null,
+  "rho": 0.2,
+  "kappa": 0.5,
+  "n_perm": 3,
+  "n_sims": 2,
+  "runtime_sec": 17.5
+}

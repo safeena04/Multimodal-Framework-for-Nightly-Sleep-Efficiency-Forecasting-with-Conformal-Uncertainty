@@ -1,0 +1,14 @@
+{
+  "profile": "full",
+  "jobs": 12,
+  "n_boot": 2000,
+  "n_perm": 199,
+  "trees": 64,
+  "depth": 6,
+  "min_nights": 20,
+  "background": 32,
+  "seed": 42,
+  "forest_max_features": "sqrt",
+  "forest_max_samples": "min(1024,n_train)",
+  "permutation_families": "primary single modalities (9); secondary all-three omnibus (3)"
+}

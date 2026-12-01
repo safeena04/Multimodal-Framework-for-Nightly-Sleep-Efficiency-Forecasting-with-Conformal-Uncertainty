@@ -1,0 +1,17 @@
+__pycache__/
+.pytest_cache/
+models/*.joblib
+models/versions/
+data/*.db*
+.env
+
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+data/raw/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+models/*.joblib

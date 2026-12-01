@@ -1,0 +1,5 @@
+dataset,model,W,chi2,df,p_value,p_value_underflow,n_folds,n_features,p_value_note
+PMData,random_forest,0.876984,36.833333,7,5.04422242e-06,False,6,8,"Approximate independent-rater reference; overlapping CV fits are dependent, so interpret W descriptively."
+PMData,ridge,0.652116,27.388889,7,2.83610181e-04,False,6,8,"Approximate independent-rater reference; overlapping CV fits are dependent, so interpret W descriptively."
+LifeSnaps,random_forest,0.655556,11.8,3,8.10064187e-03,False,6,4,"Approximate independent-rater reference; overlapping CV fits are dependent, so interpret W descriptively."
+LifeSnaps,ridge,0.233333,4.2,3,2.40661885e-01,False,6,4,"Approximate independent-rater reference; overlapping CV fits are dependent, so interpret W descriptively."

@@ -1,0 +1,3 @@
+condition,model,seed,observed_gain,null_mean_gain,null_sd_gain,excess_gain,p_value,n_perm,permutation_method
+PMData,Ridge,0,-0.0258,0.0026,0.1963,-0.0284,0.56,199,within_participant_calendar_circular_shift
+PMData,"Boosting, monotone",0,0.5148,0.6233,0.1517,-0.1084,0.76,199,within_participant_calendar_circular_shift
